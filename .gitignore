@@ -1,0 +1,11 @@
+.venv
+.venv/
+__pycache__/
+.pytest_cache/
+.ipynb_checkpoints/
+.DS_Store
+data/monthly_raw/
+# Raw OWLET conversation exports are private. Never commit them.
+owlet/raw/
+OWLET_Data_*.json
+week*_session*_lr103.json

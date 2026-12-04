@@ -1,0 +1,7 @@
+# Only needed to rebuild the slides and the OWLET PDF.
+-r requirements-notebook.txt
+python-pptx==1.0.2
+reportlab==5.1.0
+pillow==13.0.0
+pypdf==7.2.0
+pdfplumber==0.11.11

@@ -1,0 +1,13 @@
+{
+  "note": "Raw OWLET exports are private and are not in this repository. Each week lists the export files (local copies of the bookmarklet downloads) that belong to that week's session. Repeated captures of the same session are merged and de-duplicated by (turn_number, role).",
+  "weeks": {
+    "1":  {"files": ["week_01_session_01_lr103.json", "week01_session01_lr103.json", "OWLET_Data_2026-09-08.json", "OWLET_Data_2026-09-08-2.json"], "basis": "Student initializes as week 01; 8 Sep 2026"},
+    "2":  {"files": ["OWLET_Data_2026-09-14-3.json", "OWLET_Data_2026-09-14-2.json", "OWLET_Data_2026-09-14.json"], "basis": "14 Sep 2026 project-pivot session. The student typed 'week01' at initialization; assigned to Week 2 by date because the 8 Sep session is Week 1."},
+    "3":  {"files": ["week_03_session_01_lr103.json", "OWLET_Data_2026-09-20.json"], "basis": "File name week_03; 20 Sep 2026"},
+    "5":  {"files": ["OWLET_Data_2026-10-07.json", "OWLET_Data_2026-10-07-2.json"], "basis": "Student says 'Week 05'. A second Week 5 session (30 Sep to 4 Oct, partial captures only) is excluded from counts."},
+    "8":  {"files": ["OWLET_Data_2026-10-16.json", "OWLET_Data_2026-10-16-2.json", "OWLET_Data_2026-10-16-3.json", "OWLET_Data_2026-10-16-4.json", "OWLET_Data_2026-10-16-5.json", "OWLET_Data_2026-10-16-6.json", "OWLET_Data_2026-10-16-7.json", "OWLET_Data_2026-10-16-8.json"], "basis": "Student says 'Week 08'; 16 Oct 2026"},
+    "9":  {"files": ["OWLET_Data_2026-10-31-2.json", "OWLET_Data_2026-10-31.json"], "basis": "Student says 'week09'; OWLET confirms Week 9; 31 Oct 2026"},
+    "11": {"files": ["week_11_session_01_lr103.json", "OWLET_Data_2026-11-16.json", "OWLET_Data_2026-11-16-2.json", "OWLET_Data_2026-11-16-3.json", "OWLET_Data_2026-11-16-4.json", "OWLET_Data_2026-11-16-5.json", "OWLET_Data_2026-11-16-6.json", "OWLET_Data_2026-11-16-7.json", "OWLET_Data_2026-11-16-8.json", "OWLET_Data_2026-11-16-9.json", "OWLET_Data_2026-11-16-10.json"], "basis": "Student says 'week 11'; 16 Nov 2026"},
+    "13": {"files": ["week_13_session_01_lr103.json", "OWLET_Data_2026-11-28.json"], "basis": "Student says 'Week 13'; 28 Nov 2026"}
+  }
+}

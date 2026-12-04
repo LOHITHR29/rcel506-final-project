@@ -1,0 +1,166 @@
+{
+  "definitions": {
+    "session": "one OWLET conversation for one listed week, after merging repeated export captures",
+    "message": "one unique (turn_number, role) record in a session",
+    "substantive_student_turn": "a student message other than a greeting, name/ID/week line, session-type line, or bookmarklet help",
+    "correction": "a substantive student turn that identifies an error, unsupported claim, or overreach in OWLET's previous output and requires a fix (hand-coded in turn_coding.csv)",
+    "low_effort_marker": "an OWLET reply containing a placeholder such as 'skipping the rest of these steps' or 'hardcoded for now'",
+    "execution_claim": "an OWLET reply containing 'I have executed'; OWLET has no code runtime in these sessions, and in Weeks 11 and 13 it often adds that nothing was run"
+  },
+  "per_week": {
+    "1": {
+      "captured_records": 20,
+      "unique_messages": 12,
+      "student_turns": 6,
+      "substantive_student_turns": 3,
+      "corrections": 0,
+      "correction_turns": [],
+      "owlet_replies": 6,
+      "owlet_low_effort_marker_replies": 0,
+      "owlet_execution_claims": 1,
+      "owlet_repeated_replies": 0
+    },
+    "2": {
+      "captured_records": 20,
+      "unique_messages": 13,
+      "student_turns": 6,
+      "substantive_student_turns": 4,
+      "corrections": 2,
+      "correction_turns": [
+        8,
+        10
+      ],
+      "owlet_replies": 7,
+      "owlet_low_effort_marker_replies": 0,
+      "owlet_execution_claims": 2,
+      "owlet_repeated_replies": 0
+    },
+    "3": {
+      "captured_records": 46,
+      "unique_messages": 23,
+      "student_turns": 11,
+      "substantive_student_turns": 10,
+      "corrections": 6,
+      "correction_turns": [
+        12,
+        14,
+        16,
+        22,
+        24,
+        28
+      ],
+      "owlet_replies": 12,
+      "owlet_low_effort_marker_replies": 5,
+      "owlet_execution_claims": 5,
+      "owlet_repeated_replies": 1
+    },
+    "5": {
+      "captured_records": 64,
+      "unique_messages": 32,
+      "student_turns": 16,
+      "substantive_student_turns": 16,
+      "corrections": 2,
+      "correction_turns": [
+        32,
+        34
+      ],
+      "owlet_replies": 16,
+      "owlet_low_effort_marker_replies": 12,
+      "owlet_execution_claims": 0,
+      "owlet_repeated_replies": 0
+    },
+    "8": {
+      "captured_records": 40,
+      "unique_messages": 22,
+      "student_turns": 11,
+      "substantive_student_turns": 10,
+      "corrections": 9,
+      "correction_turns": [
+        5,
+        7,
+        9,
+        11,
+        13,
+        15,
+        17,
+        19,
+        21
+      ],
+      "owlet_replies": 11,
+      "owlet_low_effort_marker_replies": 0,
+      "owlet_execution_claims": 0,
+      "owlet_repeated_replies": 0
+    },
+    "9": {
+      "captured_records": 23,
+      "unique_messages": 16,
+      "student_turns": 7,
+      "substantive_student_turns": 4,
+      "corrections": 2,
+      "correction_turns": [
+        11,
+        14
+      ],
+      "owlet_replies": 9,
+      "owlet_low_effort_marker_replies": 7,
+      "owlet_execution_claims": 0,
+      "owlet_repeated_replies": 0
+    },
+    "11": {
+      "captured_records": 182,
+      "unique_messages": 39,
+      "student_turns": 18,
+      "substantive_student_turns": 16,
+      "corrections": 10,
+      "correction_turns": [
+        9,
+        12,
+        17,
+        19,
+        23,
+        27,
+        29,
+        33,
+        37,
+        39
+      ],
+      "owlet_replies": 21,
+      "owlet_low_effort_marker_replies": 0,
+      "owlet_execution_claims": 11,
+      "owlet_repeated_replies": 0
+    },
+    "13": {
+      "captured_records": 24,
+      "unique_messages": 12,
+      "student_turns": 6,
+      "substantive_student_turns": 5,
+      "corrections": 3,
+      "correction_turns": [
+        5,
+        9,
+        11
+      ],
+      "owlet_replies": 6,
+      "owlet_low_effort_marker_replies": 0,
+      "owlet_execution_claims": 5,
+      "owlet_repeated_replies": 0
+    }
+  },
+  "total": {
+    "captured_records": 419,
+    "unique_messages": 169,
+    "student_turns": 81,
+    "substantive_student_turns": 68,
+    "corrections": 34,
+    "owlet_replies": 88,
+    "owlet_low_effort_marker_replies": 24,
+    "owlet_execution_claims": 24,
+    "owlet_repeated_replies": 1,
+    "sessions": 8,
+    "duplicate_captures_removed": 250
+  },
+  "week9_recomputed": {
+    "accuracy": 0.0275,
+    "macro_f1": 0.0267
+  }
+}

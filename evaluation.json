@@ -1,0 +1,71 @@
+{
+  "train_count": 677,
+  "test_count": 170,
+  "train_labels": {
+    "Bug": 449,
+    "Feature Request": 228
+  },
+  "test_labels": {
+    "Bug": 119,
+    "Feature Request": 51
+  },
+  "train_end": "2026-02-17T23:08:02+00:00",
+  "test_start": "2026-02-18T10:14:47+00:00",
+  "test_end": "2026-10-28T11:05:50+00:00",
+  "model": {
+    "accuracy": 0.8824,
+    "macro_f1": 0.8702,
+    "per_class": {
+      "Bug": {
+        "precision": 0.9806,
+        "recall": 0.8487,
+        "f1": 0.9099,
+        "support": 119
+      },
+      "Feature Request": {
+        "precision": 0.7313,
+        "recall": 0.9608,
+        "f1": 0.8305,
+        "support": 51
+      }
+    },
+    "confusion_matrix": [
+      [
+        101,
+        18
+      ],
+      [
+        2,
+        49
+      ]
+    ]
+  },
+  "baseline": {
+    "accuracy": 0.7,
+    "macro_f1": 0.4118,
+    "per_class": {
+      "Bug": {
+        "precision": 0.7,
+        "recall": 1.0,
+        "f1": 0.8235,
+        "support": 119
+      },
+      "Feature Request": {
+        "precision": 0.0,
+        "recall": 0.0,
+        "f1": 0.0,
+        "support": 51
+      }
+    },
+    "confusion_matrix": [
+      [
+        119,
+        0
+      ],
+      [
+        51,
+        0
+      ]
+    ]
+  }
+}

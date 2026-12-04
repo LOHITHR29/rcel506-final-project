@@ -1,0 +1,48 @@
+week,turn,code,reason
+1,3,setup,name/ID/week line
+1,9,non_project,how to install the export bookmarklet
+1,11,non_project,pasted bookmarklet code
+2,1,setup,greeting
+2,4,setup,name/ID/week line
+2,8,correction,rejects token requirement and DistilBERT that OWLET proposed
+2,10,correction,API query does not exclude pull requests; one repo cannot show cross-repo generalization
+3,1,setup,greeting
+3,12,correction,code did not verify pull requests/labels/date range but OWLET marked them verified
+3,14,correction,reported date range was wrong
+3,16,correction,checks still ran on cleaned df instead of raw API records
+3,22,correction,counts did not match earlier verified cleaning (85 PRs; 7 unclear)
+3,24,correction,partial label matching replaced with exact matches
+3,28,correction,OWLET repeated the split instead of explaining the 1000-record stop
+5,32,correction,"hard-coded values, positional indexing, and target words called safe"
+5,34,correction,"""hardcoded for now"" comments reinserted after acknowledging the problem"
+8,1,setup,greeting
+8,5,correction,rejects stratifying or resampling the test set because it hides the 177-to-5 problem
+8,7,correction,"""is an artifact"" overclaims the cause of the skew"
+8,9,correction,GO rule unsafe if Enhancement is no longer used
+8,11,correction,suggestions must not be called feedback received; no CTO comments yet
+8,13,correction,proposed open-issue sample flawed; raw page files show label-specific coverage
+8,15,correction,convenience sample cannot prove repository-wide frequency
+8,17,correction,reopened backlog classification that was already out of scope
+8,19,correction,plan too big and repeated Week 5 work
+8,21,correction,wording: cap explains unequal coverage but not how much of the skew
+9,1,setup,greeting
+9,3,setup,name/ID/week line
+9,5,setup,session type
+9,11,correction,majority class hard-coded as Bug instead of learned from y_train
+9,14,correction,revision hard-coded Enhancement; use value_counts().idxmax() or DummyClassifier
+11,1,setup,greeting
+11,3,setup,name/ID/week line
+11,9,correction,labels are snapshots; no evidence of Enhancement renamed to New Feature
+11,12,correction,majority baseline is a benchmark not a guaranteed floor
+11,17,correction,audit categories overlapped
+11,19,correction,do not reject issues for unfamiliar well-formed tags
+11,23,correction,training-only near-duplicate search misses cross-boundary copies; say proposed not executed
+11,27,correction,parser merged missing and malformed values
+11,29,correction,baseline function passed y_train as X
+11,33,correction,empty-text guard incomplete
+11,37,correction,metric interpretation wrong for a Bug-only subset
+11,39,correction,false-positive rate statement overgeneralized
+13,1,setup,name/ID/week line and role note
+13,5,correction,~50% rollout threshold not supported by project files
+13,9,correction,Option A check weaker than stated; cutoff must be fixed on training data
+13,11,correction,decision record misstated the manager's position
