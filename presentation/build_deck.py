@@ -81,100 +81,100 @@ def bullets(s, x, y, w, items, size=19, h=4.8):
 SLIDES = []
 
 # 1. The issue a maintainer has to route
-n1 = ("Here is a real issue from scikit-learn's tracker this year. The title says StandardScaler partial_fit replaces an "
-      "existing variance with NaN when a new batch has an all-NaN feature. Someone on the maintainer team has to read "
-      "that and decide: is something broken, or is someone asking for new behavior? It's broken. It's a bug, and it "
-      "belongs with the people who fix bugs. My project suggests that first label so the maintainer starts from a guess "
-      "instead of a blank. Keep this issue in mind, because my model got it wrong, and I'll come back to it.")
+n1 = ("This is a real issue from scikit-learn's tracker, opened this year. It says StandardScaler's partial_fit replaces "
+      "an existing variance with NaN when a new batch has a feature that's all NaN. Somebody on the maintainer team has to "
+      "read that and decide where it goes. Is something broken, or is someone asking for new behavior? Here it's broken, so "
+      "it's a bug, and it should go to the people who fix bugs. My project gives the maintainer a first guess at that label. "
+      "Remember this issue, because my model got it wrong, and I'll come back to it.")
 s = slide("Bug or feature request?", "0:00 to 0:40", n1, kicker="GitHub Issue Triage Assistant  |  Lohith Regalla (lr103)  |  RCEL 506")
 panel(s, 0.6, 1.9, 12.1, 2.9)
-text(s, 0.9, 2.1, 11.6, 0.5, "scikit-learn issue #35070, opened 2026", size=14, color=MUTED)
+text(s, 0.9, 2.1, 11.6, 0.5, "scikit-learn issue #35070, opened in 2026", size=14, color=MUTED)
 text(s, 0.9, 2.55, 11.6, 1.0, "StandardScaler.partial_fit replaces an existing variance with NaN when a new dense batch has an all-NaN feature",
      size=24, bold=True)
-text(s, 0.9, 3.75, 11.6, 0.9, "A maintainer has to pick a queue: Bug (something is broken) or Feature Request (new behavior). "
-     "The app suggests one. The maintainer decides.", size=18, color=MUTED)
-text(s, 0.6, 5.3, 12, 1.2, [[("Intended user: ", {"bold": True}), ("the scikit-learn maintainers who do first-pass triage on new issues.", {})]], size=20)
+text(s, 0.9, 3.75, 11.6, 0.9, "A maintainer has to pick a queue: Bug if something is broken, Feature Request if someone wants new "
+     "behavior. The app suggests one, and the maintainer makes the call.", size=18, color=MUTED)
+text(s, 0.6, 5.3, 12, 1.2, "The intended users are scikit-learn maintainers who do the first pass on new issues.", size=20)
 SLIDES.append(("Bug or feature request?", "0:00 to 0:40", n1))
 
 # 2. The decision the app supports
-n2 = ("So the decision is narrow. The app reads only the title and description, the same text a maintainer sees when the "
-      "issue opens. It suggests Bug or Feature Request, and a person accepts or changes it. It never writes a label to "
-      "GitHub. And it only covers those two types. About half of all scikit-learn issues are something else, like "
-      "documentation, CI, or questions, and those still need a manual route.")
-s = slide("What the app decides, and what it doesn't", "0:40 to 1:10", n2)
+n2 = ("The decision here is narrow. The app reads only the title and the description, which is exactly what a maintainer "
+      "sees when the issue opens. It suggests Bug or Feature Request, and a person keeps it or changes it. It never writes a "
+      "label to GitHub. It also only knows those two types. About half of scikit-learn's issues are something else, like "
+      "documentation or CI, and a person still has to route those.")
+s = slide("What the app does", "0:40 to 1:10", n2)
 bullets(s, 0.6, 1.8, 12, [
-    "Input: the title and description of a new issue, nothing else",
-    "Output: Bug or Feature Request, shown to a maintainer for review",
-    "The maintainer accepts or changes it. Nothing is written back to GitHub",
-    "Out of scope: documentation, CI, questions and other types, about half of all issues. They still go to a person",
+    "It reads only the title and description of a new issue",
+    "It suggests Bug or Feature Request to a maintainer",
+    "The maintainer keeps or changes the suggestion, and nothing is written to GitHub",
+    "Documentation, CI, questions and other types are outside its scope. That is about half of all issues, and a person still routes them",
 ], size=23)
-SLIDES.append(("What the app decides, and what it doesn't", "0:40 to 1:10", n2))
+SLIDES.append(("What the app does", "0:40 to 1:10", n2))
 
 # 3. Midterm problem
-n3 = ("At the midterm I had a problem I hadn't solved. My data was 1,000 closed issues, 500 requested per label. Because "
-      "each label had its own cap, the Bug pages only reached back to late 2023, while Enhancement went back to 2013. "
-      "When I split by time, the newest 20 percent had 177 bugs and 5 enhancements. You can't test a two-class model on "
-      "five examples of one class, so I didn't train one. I found this myself, in my Week 7 provenance note and my Week 8 "
-      "log. On feedback: Professor Edgar's early feedback was that my first project idea didn't have a clear practical "
-      "problem, which is why I switched to issue triage. For the midterm itself, Canvas had no written comments when I "
+n3 = ("At the midterm I had a problem I hadn't solved yet. My data was 1,000 closed issues, 500 asked for per label. Each "
+      "label had its own cap, so the bug pages only reached back to late 2023 while the enhancement pages went back to 2013. "
+      "When I split by date, the newest 20 percent had 177 bugs and 5 enhancements. You can't test a two-class model on five "
+      "examples of one class, so I didn't train one. I found this problem myself. On feedback: Professor Edgar told me in Week 2 that my first project idea didn't have a clear "
+      "practical problem, which is why I moved to issue triage. For the midterm itself, Canvas had no written comments when I "
       "checked on October 16, so I'm not presenting any of these fixes as a response to midterm feedback.")
 s = slide("At the midterm, the test set was broken", "1:10 to 2:10", n3, kicker="What changed since Week 7")
 bullets(s, 0.6, 1.75, 6.6, [
     "908 closed issues, fetched as 500 per label",
-    "Bug pages reached back to Oct 2023; Enhancement pages to 2013",
-    "Newest 20%: 177 Bug, 5 Enhancement. No fair test, so no model was trained",
+    "Bug pages went back to October 2023, Enhancement pages to 2013",
+    "The newest 20% had 177 Bug and 5 Enhancement, too few to test, so I trained no model",
 ], size=18)
 panel(s, 7.5, 1.8, 5.2, 3.9)
 text(s, 7.75, 1.95, 4.8, 3.7, [
-    [("Who raised what", {"bold": True, "size": 17})],
-    [("Found by me: ", {"bold": True, "size": 15}), ("the capped sample and the 177-to-5 split (Week 7 provenance note, Week 8 log)", {"size": 15})],
-    [("Edgar, Week 2: ", {"bold": True, "size": 15}), ("my first idea lacked a clear practical problem, so I switched to issue triage (my Week 2 log)", {"size": 15})],
-    [("Edgar, midterm: ", {"bold": True, "size": 15}), ("no written comments in Canvas when checked on 16 Oct. No class-wide comments found", {"size": 15})],
-], gap=9)
+    [("Where each point came from", {"bold": True, "size": 17})],
+    "I found the capped sample and the 177-to-5 split myself (Week 7 provenance note, Week 8 log).",
+    "Professor Edgar's Week 2 feedback was that my first idea had no clear practical problem, so I moved to issue triage (Week 2 log).",
+    "There were no written midterm comments in Canvas when I checked on 16 October, and I found no class-wide comments.",
+], size=15, gap=9)
 SLIDES.append(("At the midterm, the test set was broken", "1:10 to 2:10", n3))
 
 # 4. The dataset correction
-n4 = ("Here's the fix. Instead of asking for a fixed number per label, I collected every issue created in each month "
-      "from January 2024 to October 2026, and checked that the number fetched matched GitHub's count for every month. "
-      "That's 1,757 issues. I followed the repository's own label guide: Bug maps to Bug, and Enhancement or New Feature "
-      "map to Feature Request. 907 issues had neither label and 3 had both, so they're excluded. That leaves 847. Now the "
-      "newest 20 percent has 119 bugs and 51 feature requests, which is the repository's real mix. You can check every "
-      "count in the collection audit file and in the notebook section called What changed after the midterm.")
+n4 = ("Here's the fix. I stopped asking for a fixed number per label. Instead I collected every issue created in each month "
+      "from January 2024 to October 2026, and checked each month against GitHub's own count. That "
+      "gave 1,757 issues. I used the repository's label guide: Bug stays Bug, and Enhancement or New Feature both count as a "
+      "feature request. 907 issues had neither label and 3 had both, so I left them out, which leaves 847. The newest 20 "
+      "percent now has 119 bugs and 51 feature requests, and that's the repository's real mix. The counts are in the "
+      "collection audit file, and the notebook has a section that shows the old problem next to the new data.")
 s = slide("The fix: every issue, month by month", "2:10 to 3:20", n4)
 pic(s, "coverage.png", 0.5, 1.65, w=6.3)
 pic(s, "midterm_vs_final_test.png", 6.9, 1.65, w=6.0)
 text(s, 0.6, 4.75, 6.2, 2.2, [
-    "Every issue created Jan 2024 to Oct 2026; fetched count checked against GitHub's count for each month",
-    "Bug = Bug. Enhancement or New Feature = Feature Request (repository label guide)",
-    "847 eligible: 568 Bug, 279 Feature Request",
+    "Every issue created from January 2024 to October 2026, with the fetched count checked against GitHub's count for each month",
+    "Bug stays Bug; Enhancement and New Feature become Feature Request, as in the repository's label guide",
+    "847 issues are used: 568 Bug and 279 Feature Request",
 ], size=15, gap=6)
-text(s, 6.9, 5.0, 6.0, 1.5, [[("Verify: ", {"bold": True}), ("data/collection_audit.json and the notebook section \"What changed after the midterm\"", {})]], size=15)
+text(s, 6.9, 5.0, 6.0, 1.5, "You can check the counts in data/collection_audit.json and in the notebook section "
+     "\"What changed after the midterm\".", size=15)
 SLIDES.append(("The fix: every issue, month by month", "2:10 to 3:20", n4))
 
 # 5. Test design
-n5 = ("The test is in time order. The model trains on the oldest 677 issues, up to February 17th, and is tested on the "
-      "newest 170. The vocabulary is learned from training text only. Before training I strip words like bug and "
-      "feature, the issue-template headings, and the version dumps, so the model has to use what the person actually "
-      "wrote. I checked: no label words are left, and there are no copies or near-copies across the split. The settings "
-      "were fixed before I looked at the test set.")
+n5 = ("The test runs in time order. The model learns from the oldest 677 issues, up to February 17th, and I test it on the "
+      "newest 170. The vocabulary comes from training text only. Before training I strip out words like bug and feature, "
+      "the template headings, and the version dumps, so the model has to work from what the person actually wrote. I checked "
+      "afterwards: there are no label words left, and no test issue is a copy or near copy of a training issue. I fixed the "
+      "settings before I looked at the test set.")
 s = slide("A fair test: oldest 677 train, newest 170 test", "3:20 to 3:55", n5)
 bullets(s, 0.6, 1.8, 12, [
-    "Train: oldest 677 issues (to 17 Feb 2026). Test: newest 170 (from 18 Feb 2026)",
-    "Text cleaned first: label words, template headings and version blocks removed. Only title and body used",
-    "TF-IDF vocabulary fit on training text only",
-    "Checks: 0 label words left; 0 exact or near-duplicate issues across the split (highest similarity 0.69)",
-    "Settings declared before the test. A training-only check was run; the test set was not used for tuning",
+    "Training uses the oldest 677 issues, up to 17 February 2026; testing uses the newest 170, from 18 February",
+    "Before training, label words, template headings and version dumps are removed, and only the title and body are used",
+    "The vocabulary is learned from training text only",
+    "No label words are left, and no test issue is an exact or near copy of a training issue (highest similarity 0.69)",
+    "The settings were fixed before the test. I checked them on training data only and never tuned on the test set",
 ], size=21)
 SLIDES.append(("A fair test: oldest 677 train, newest 170 test", "3:20 to 3:55", n5))
 
 # 6. Baseline vs model
-n6 = ("The comparison is against the simplest rule there is: always say Bug, because Bug is the majority in the "
-      "training data. That rule gets 119 of the 170 right. The model gets 150. It finds 49 feature requests the rule "
-      "misses, and it sends 18 real bugs to the feature-request queue, so the net gain is 31. Accuracy goes from 70 to "
-      "88 percent. Macro F1, which weights both classes equally, goes from 0.41 to 0.87. The rule scores 0.41 because it "
-      "never finds a single feature request. Both are judged on the same issues, so I used a paired test. It says a gain "
-      "this size is very unlikely to be luck in this test period. It doesn't promise the same gain next year.")
-s = slide("Against the simplest rule: 150 right vs 119", "3:55 to 5:05", n6)
+n6 = ("I compare against the simplest rule there is: always say Bug, because most of the training issues are bugs. That rule "
+      "gets 119 of the 170 right. The model gets 150. It finds 49 feature requests the rule misses, and it sends 18 real bugs "
+      "to the feature-request queue, so the net gain is 31. Accuracy goes from 70 to 88 percent. Macro F1 weights the two "
+      "classes equally, and it goes from 0.41 to 0.87; the rule only scores 0.41 because it never finds a single feature "
+      "request. Both are judged on the same issues, so I used a paired test, and it says a gain this big is very unlikely to "
+      "be luck in this test period. It doesn't tell us about next year.")
+s = slide("150 right, against 119 for the simplest rule", "3:55 to 5:05", n6)
 pic(s, "baseline_vs_model.png", 0.5, 1.65, w=7.0)
 rows = [("", "Always Bug", "Model"), ("Accuracy", "0.700", "0.882"), ("Macro F1", "0.412", "0.870"),
         ("Feature requests found", "0 of 51", "49 of 51"), ("Bugs kept as Bug", "119 of 119", "101 of 119")]
@@ -194,71 +194,67 @@ for r, row in enumerate(rows):
         para.runs[0].font.name = FONT
         para.runs[0].font.bold = r == 0 or c == 0
         para.runs[0].font.color.rgb = INK
-        cell.fill.solid()
-        cell.fill.fore_color.rgb = PANEL if r % 2 == 0 else RGBColor(0xff, 0xff, 0xff)
 text(s, 0.6, 4.75, 12.2, 2.2, [
-    [("Net gain: ", {"bold": True}), ("+49 feature requests found, -18 bugs sent to the wrong queue = 31 more correct first suggestions", {})],
-    [("Paired test on the same 170 issues: ", {"bold": True}), ("exact McNemar p = 0.0002; 95% bootstrap range for the accuracy gain: 9 to 28 points", {})],
-    [("Fair baseline: ", {"bold": True}), ("majority label learned from training labels (DummyClassifier), not typed in", {})],
+    "The model finds 49 feature requests the rule misses and sends 18 bugs to the wrong queue, a net gain of 31 correct first suggestions.",
+    "On the same 170 issues, the exact McNemar test gives p = 0.0002, and the 95% bootstrap range for the accuracy gain is 9 to 28 points.",
+    "The rule's answer, Bug, is learned from the training labels with DummyClassifier.",
 ], size=16, gap=8)
-SLIDES.append(("Against the simplest rule: 150 right vs 119", "3:55 to 5:05", n6))
+SLIDES.append(("150 right, against 119 for the simplest rule", "3:55 to 5:05", n6))
 
 # 7. The cost of a misrouted bug
-n7 = ("Now the cost. The model sent 18 bugs to the feature-request queue, and the StandardScaler issue from my first "
-      "slide is one of them. These aren't cosmetic. They include scalers producing NaN statistics, a wrong best score in "
-      "RidgeClassifierCV, and thread-based Parallel corrupting warning filters. A bug sitting in the feature queue "
-      "waits on a slower, discussion-based process, so the user who reported a wrong number waits longer. I didn't "
-      "measure that delay. Here's the practical rule: when the model says Bug, it was right 101 of 103 times. When it "
-      "says Feature Request, it was right 49 of 67 times. So a maintainer should double-check every Feature Request "
-      "suggestion. Sixteen of the 18 mistakes had scores between 0.51 and 0.58, barely past a coin flip. A review band "
-      "could catch most of them, but that cutoff has to be set on training data first. I won't pick it from the test set.")
-s = slide("The cost: 18 real bugs sent to the feature queue", "5:05 to 6:15", n7)
+n7 = ("Now the cost. The model sent 18 bugs to the feature-request queue, and the StandardScaler issue from my first slide "
+      "is one of them. These are real problems, like scalers producing NaN statistics. A bug in the feature queue goes "
+      "through a slower process, so whoever reported it waits longer for a fix, though I didn't measure how much longer. "
+      "Here's the rule I'd give maintainers. When the model says Bug, it was right 101 times out of 103. When it says Feature "
+      "Request, it was right 49 times out of 67, so every Feature Request suggestion gets a second look. Sixteen of the 18 "
+      "mistakes scored between 0.51 and 0.58, barely over a coin flip. A review band could probably catch most of them, but "
+      "I'd have to set that cutoff on training data. Picking it from the test set would spoil the test.")
+s = slide("18 real bugs went to the feature queue", "5:05 to 6:15", n7)
 pic(s, "confusion_matrix.png", 0.5, 1.55, h=5.0)
 bullets(s, 6.9, 1.7, 6.0, [
-    "Includes #35070 from slide 1, NaN statistics in scalers, wrong best_score_ in RidgeClassifierCV, corrupted warning filters",
-    "A misrouted bug waits on the feature process. Delay was not measured",
-    [("When it says Bug: ", {"bold": True, "size": 17}), ("right 101 of 103", {"size": 17})],
-    [("When it says Feature Request: ", {"bold": True, "size": 17}), ("right 49 of 67, so a person checks every one", {"size": 17})],
-    "16 of the 18 scored 0.51 to 0.58. A review band could catch them; its cutoff must come from training data",
+    "One of them is #35070 from slide 1. Others include NaN statistics in scalers, a wrong best_score_ in RidgeClassifierCV and corrupted warning filters",
+    "A bug in the feature queue waits on a slower process. I did not measure the delay",
+    "A Bug suggestion was right 101 times out of 103",
+    "A Feature Request suggestion was right 49 times out of 67, so a person checks every one",
+    "16 of the 18 scored between 0.51 and 0.58. A review band could catch them, but its cutoff has to be set on training data",
 ], size=17, h=5.2)
-SLIDES.append(("The cost: 18 real bugs sent to the feature queue", "5:05 to 6:15", n7))
+SLIDES.append(("18 real bugs went to the feature queue", "5:05 to 6:15", n7))
 
 # 8. Working app
-n8 = ("The app is live. It has three tabs: try an issue, the evaluation, and the data. This morning I typed in a sparse "
-      "matrix bug report and got Bug, at 61 percent. A request to add sample weights to early stopping got Feature "
-      "Request, at 76 percent. Those scores are model outputs, not calibrated confidence. The same inputs give the same "
-      "numbers in the notebook.")
+n8 = ("The app is live, with tabs to try an issue, see the evaluation and look through the data. If you type in a sparse-matrix bug report, it says Bug, at 61 percent. A request to add sample weights to early "
+      "stopping comes back as Feature Request, at 76 percent. Those percentages come straight from the model, so please "
+      "don't read them as confidence. The notebook gives the same numbers for the same text.")
 s = slide("Try it", "6:15 to 6:50", n8)
 panel(s, 0.6, 1.8, 12.1, 1.2)
 text(s, 0.9, 2.05, 11.6, 0.8, APP, size=26, bold=True, color=BLUE)
 bullets(s, 0.6, 3.3, 12, [
-    "Sparse-matrix StandardScaler crash report → Bug (Bug 60.9%, Feature Request 39.1%)",
-    "Request for sample_weight in early-stopping scores → Feature Request (76.0%)",
-    "Tested on the public URL on 3 Dec 2026; the notebook gives the same scores for the same text",
-    "Scores are model outputs, not calibrated confidence",
+    "A sparse-matrix StandardScaler crash report came back as Bug (60.9%)",
+    "A request for sample_weight in early-stopping scores came back as Feature Request (76.0%)",
+    "Both were typed into the public URL on 3 December 2026, and the notebook gives the same scores",
+    "The percentages come straight from the model and are not calibrated",
 ], size=21)
 SLIDES.append(("Try it", "6:15 to 6:50", n8))
 
 # 9. Recommendation
-n9 = ("My recommendation: don't turn on automatic labels. Run a four-week pilot where maintainers see the suggestion "
-      "and still decide. Alternate new issues between with-suggestion and without, and measure three things: seconds "
-      "from opening an issue to the first label, how often the maintainer changes the suggestion, and how long bugs "
-      "the model called Feature Request wait for a first response. Keep the manual route for everything outside the "
-      "two classes. If the suggestion doesn't save reviewer time, or misrouted bugs wait longer, stop. I haven't measured "
-      "any time saved yet, so I'm not claiming any.")
-s = slide("Recommendation: a reviewed pilot, not auto-labeling", "6:50 to 7:35", n9)
+n9 = ("So my recommendation is a four-week pilot, with maintainers seeing the suggestion and still deciding. Nothing gets "
+      "labeled automatically. New issues alternate between showing the suggestion and hiding it, and we measure how many "
+      "seconds it takes to put the first label on, how often the maintainer changes the suggestion, and how long the bugs "
+      "the model called feature requests wait for a first reply. Everything outside the two classes keeps its manual route. "
+      "If reviewer time doesn't go down, or those bugs wait longer, we stop. I haven't measured any time saved yet, so I'm "
+      "not claiming any.")
+s = slide("Recommendation: a four-week reviewed pilot", "6:50 to 7:35", n9)
 bullets(s, 0.6, 1.8, 12, [
-    "4-week pilot. Maintainers see the suggestion and still decide",
-    "Alternate new issues: with suggestion / without suggestion",
-    "Measure: seconds to first label; how often the suggestion is changed; wait time for bugs suggested as Feature Request",
-    "Keep the manual route for documentation, CI and other types",
-    "Stop if reviewer time doesn't fall or misrouted bugs wait longer. No time savings are claimed today",
+    "Maintainers see the suggestion and still decide; labels stay manual",
+    "New issues alternate between showing the suggestion and hiding it",
+    "Measure seconds to first label, how often the suggestion is changed, and how long bugs suggested as Feature Request wait for a reply",
+    "Documentation, CI and other types keep their manual route",
+    "Stop if reviewer time doesn't fall or those bugs wait longer. No time savings are claimed today",
 ], size=21)
-SLIDES.append(("Recommendation: a reviewed pilot, not auto-labeling", "6:50 to 7:35", n9))
+SLIDES.append(("Recommendation: a four-week reviewed pilot", "6:50 to 7:35", n9))
 
 # 10. Verify
-n10 = ("Everything I've shown is in one repository: the notebook, the data, the app code, and the reproduction "
-       "commands. Thank you. I'm happy to take questions.")
+n10 = ("Everything I've shown is in one repository: the notebook, the data, the app code and the commands to reproduce it. "
+       "Thanks. I'm happy to take questions.")
 s = slide("Check it yourself", "7:35 to 7:50", n10)
 text(s, 0.6, 1.9, 12, 3.8, [
     [("Repository: ", {"bold": True}), (REPO, {"color": BLUE})],
@@ -335,8 +331,8 @@ print("text boxes that overflow their area:", problems or "none")
 
 
 # Speaker notes file with a word-count timing check at a conversational 140 words per minute.
-lines = ["# Final presentation: timed speaker notes", "",
-         "Lohith Regalla (lr103), RCEL 506. Slot: 8 minutes. Timing check: words / 140 words per minute.", ""]
+lines = ["# Final presentation: speaker notes with timings", "",
+         "Lohith Regalla (lr103), RCEL 506. Slot: 8 minutes. Timings assume about 140 spoken words a minute.", ""]
 total = 0
 for title, timing, note in SLIDES:
     words = len(note.split())

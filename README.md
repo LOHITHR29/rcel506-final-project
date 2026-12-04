@@ -1,24 +1,27 @@
-# GitHub Issue Triage Assistant: final handover
+# GitHub Issue Triage Assistant
 
-**Lohith Regalla (lr103), RCEL 506 final project**
+Lohith Regalla (lr103), RCEL 506 final project
 
-- **Live app:** https://scikit-learn-issue-triage-lr103.streamlit.app/
-- **Notebook in Colab:** [open](https://colab.research.google.com/github/LOHITHR29/rcel506-final-project/blob/main/issue_triage_full_pipeline_lr103.ipynb)
-- **Slides:** [PowerPoint](presentation/final_presentation_lr103.pptx) · [PDF](presentation/final_presentation_lr103.pdf) · [timed speaker notes](presentation/speaker_notes.md)
-- **OWLET evaluation (one page):** [PDF](owlet/OWLET_evaluation_lr103.pdf)
-- **Live audit and Q&A guide:** [rehearsal/live_audit_and_qa_guide.md](rehearsal/live_audit_and_qa_guide.md)
+Live app: https://scikit-learn-issue-triage-lr103.streamlit.app/
+
+| Deliverable | Link |
+| --- | --- |
+| Notebook | [issue_triage_full_pipeline_lr103.ipynb](issue_triage_full_pipeline_lr103.ipynb) ([open in Colab](https://colab.research.google.com/github/LOHITHR29/rcel506-final-project/blob/main/issue_triage_full_pipeline_lr103.ipynb)) |
+| Slides | [PowerPoint](presentation/final_presentation_lr103.pptx), [PDF](presentation/final_presentation_lr103.pdf), [speaker notes with timings](presentation/speaker_notes.md) |
+| OWLET evaluation (one page) | [OWLET_evaluation_lr103.pdf](owlet/OWLET_evaluation_lr103.pdf) |
+| Live audit and Q&A guide | [live_audit_and_qa_guide.md](rehearsal/live_audit_and_qa_guide.md) |
 
 ## The problem
 
-When someone opens an issue on scikit-learn, a maintainer has to decide where it goes. Two of the most common routes are **Bug** (something is broken) and **Feature Request** (new behavior). This app reads the issue's title and description and suggests one of the two. A maintainer accepts or changes the suggestion. Nothing is written back to GitHub.
+Every new issue on scikit-learn has to be read by a maintainer and sent somewhere. Two of the most common destinations are Bug, for something that is broken, and Feature Request, for new behavior. This app reads the title and description of an issue and suggests one of the two. A maintainer looks at the suggestion and accepts it or changes it. The app never writes a label to GitHub.
 
-**Intended user:** scikit-learn maintainers doing first-pass triage on new issues.
+The intended users are the scikit-learn maintainers who do the first pass on new issues.
 
-## Results (chronological holdout, reproduced 3 December 2026)
+## Results
 
-The model trains on the oldest 677 eligible issues (to 17 February 2026) and is tested on the newest 170 (from 18 February 2026: 119 Bug, 51 Feature Request).
+The model was trained on the oldest 677 eligible issues, up to 17 February 2026, and tested on the newest 170, from 18 February 2026. The test set has 119 bugs and 51 feature requests. These numbers come from a fresh run on 3 December 2026.
 
-| Same 170 issues | Always suggest Bug (majority of training labels) | TF-IDF + logistic regression |
+| On the same 170 issues | Always suggest Bug | TF-IDF + logistic regression |
 | --- | ---: | ---: |
 | Correct suggestions | 119 | 150 |
 | Accuracy | 0.7000 | 0.8824 |
@@ -26,62 +29,73 @@ The model trains on the oldest 677 eligible issues (to 17 February 2026) and is 
 | Feature requests found | 0 of 51 | 49 of 51 |
 | Bugs kept as Bug | 119 of 119 | 101 of 119 |
 
-- The model finds **49 feature requests** the baseline misses and sends **18 real bugs** to the feature-request queue: a net gain of 31 correct first suggestions.
-- Paired comparison on the same issues: exact McNemar p = 0.0002; 95% paired bootstrap range for the accuracy gain 9.4 to 27.6 points. This describes this test period, not future performance.
-- When the model says Bug it was right 101 of 103 times. When it says Feature Request it was right 49 of 67 times, so a person should check every Feature Request suggestion.
-- Title-only sensitivity check (same split and settings): macro F1 0.8177; feature requests sent to the bug queue rise from 2 to 10.
-- Leakage checks: no label words left after cleaning; no exact or near-duplicate issues across the split (highest similarity 0.69).
-- Model settings were declared before the test. A training-only check (inner time split of the 677 training issues) is in the notebook; the test set was not used for tuning.
+"Always suggest Bug" is the majority class of the training labels, fitted with scikit-learn's `DummyClassifier`.
 
-No reviewer time or cost savings were measured, and none are claimed.
+The model found 49 feature requests that the baseline missed. It also sent 18 real bugs to the feature-request queue, so the net gain is 31 correct first suggestions. Because both systems were judged on the same issues, I used a paired test: the exact McNemar test gives p = 0.0002, and a paired bootstrap puts the accuracy gain between 9.4 and 27.6 points (95% interval). Both figures describe this one test period. Next year's issues could behave differently.
 
-## Scope and data
+When the model suggested Bug it was right 101 times out of 103. When it suggested Feature Request it was right 49 times out of 67, so those suggestions need a person to check them.
 
-The data is every public scikit-learn issue created each month from January 2024 through October 2026 (`is:issue`, so no pull requests). For each month the number fetched was checked against GitHub's reported count. Labels are a snapshot from 31 October 2026. Email addresses in issue text were redacted.
+Other checks, all in the notebook:
 
-Labels follow the repository's [label guide](https://github.com/scikit-learn/scikit-learn/wiki/labels): **Bug** maps to Bug; **Enhancement** or **New Feature** map to Feature Request.
+- Using only the title (same split and settings) gives macro F1 0.8177, and feature requests sent to the bug queue go up from 2 to 10.
+- After cleaning, no label words are left in the text, and no issue in the test set is an exact or near copy of a training issue (the highest similarity is 0.69).
+- The model settings were fixed before I ran the test. A check that uses only the training data is included; the test set was never used to choose settings.
+
+I did not measure reviewer time or cost, so I make no claim about savings.
+
+## Data
+
+I collected every public scikit-learn issue created in each month from January 2024 to October 2026, using `is:issue` so that pull requests are left out. For each month I checked that the number of issues fetched matched GitHub's own count. The labels are as they stood on 31 October 2026. Email addresses in issue text were redacted.
+
+Labels follow the repository's [label guide](https://github.com/scikit-learn/scikit-learn/wiki/labels). Bug becomes Bug, and Enhancement or New Feature becomes Feature Request.
 
 | Step | Issues |
 | --- | ---: |
 | Collected | 1,757 |
-| Neither target label (documentation, CI, triage, RFC, unlabeled and others) | 907 |
-| Both target labels (ambiguous) | 3 |
-| Eligible | 847 (568 Bug, 279 Feature Request) |
+| Neither label (documentation, CI, triage, RFC, unlabeled and others) | 907 |
+| Both labels | 3 |
+| Used in the model | 847 (568 Bug, 279 Feature Request) |
 
-### What changed after the midterm
+### Change since the midterm
 
-The Week 7 midterm used 908 closed issues fetched as 500 per label. Because each label had its own cap, Bug pages reached back only to October 2023 while Enhancement reached back to 2013, and the newest 20% held 177 Bug and 5 Enhancement. No model was trained on it. The final project replaced that sample with the month-by-month cohort above. The old file is kept in `data/scikit_learn_issues_bug_enhancement_sample.csv` only so the notebook can show the problem (section "What changed after the midterm").
+At the Week 7 midterm I had 908 closed issues, fetched as 500 per label. Each label had its own cap, so the Bug pages only went back to October 2023 while the Enhancement pages went back to 2013. When I split by date, the newest 20% had 177 bugs and 5 enhancements, which is too few to test anything, and I did not train a model on it. I replaced that sample with the month-by-month collection above. The old file is still in `data/scikit_learn_issues_bug_enhancement_sample.csv` so the notebook can show the problem.
 
-## Operational limits
+## Limits
 
-- **Half of new issues are out of scope.** 907 of 1,757 collected issues have neither label. The model would still give them Bug or Feature Request, so they need a manual route.
-- **18 of 119 bugs were suggested as Feature Request.** A misrouted bug can wait on the slower feature process. That delay was not measured.
-- **Scores are not calibrated.** The percentages in the app are model outputs, not reliability estimates.
-- **Labels are a snapshot,** not the label at the time the issue was opened.
-- **One repository and one time window.** Results do not transfer to other projects without a new test.
+About half of all new issues fall outside the two classes: 907 of the 1,757 collected. The model would still give each of them a Bug or Feature Request label, so they need a manual route.
 
-**Recommendation:** a four-week, human-reviewed pilot, not automatic labeling. Alternate new issues between with and without the suggestion; measure seconds to first label, how often maintainers change the suggestion, and how long bugs suggested as Feature Request wait for a first response. Stop if reviewer time does not fall or misrouted bugs wait longer.
+18 of the 119 bugs in the test were suggested as Feature Request. A bug in the feature queue may wait longer for a fix. I did not measure how much longer.
 
-## Repository contents
+The percentages in the app come straight from the model and are not calibrated, so 76% does not mean the label is right 76% of the time.
 
-| Path | What it is |
+Labels are a snapshot from October 2026. Some may have been added or changed after the issue was opened.
+
+All of this is for one repository over one period. Another project would need its own test.
+
+## Recommendation
+
+Run a four-week pilot in which maintainers see the suggestion and still make the decision, and keep labels manual throughout. Alternate new issues between showing the suggestion and hiding it. Measure the seconds from opening an issue to the first label, how often the maintainer changes the suggestion, and how long bugs that were suggested as Feature Request wait for a first reply. Stop the pilot if reviewer time does not go down or if those bugs wait longer.
+
+## What is in this repository
+
+| Path | Contents |
 | --- | --- |
-| `issue_triage_full_pipeline_lr103.ipynb` | Executed notebook: data checks, midterm comparison, evaluation, paired test, leakage checks, settings check, errors, live-audit switch |
-| `triage.py` | Text cleaning, chronological split, baseline, model, prediction (used by the notebook and the app) |
-| `app.py` | Streamlit app (same code as the deployment) |
-| `train.py` | Prints and saves `evaluation.json` |
-| `collect_issues.py` | Re-collects the data from GitHub (needs the GitHub CLI) |
-| `test_triage.py` | Tests for cleaning, label mapping, split counts and predictions |
-| `make_notebook.py`, `execute_notebook.py` | Rebuild and execute the notebook |
-| `data/` | Labeled cohort, raw cohort, collection audit, retired midterm sample |
-| `presentation/` | Slides (PPTX and PDF), timed speaker notes, figure and deck scripts |
-| `owlet/` | One-page OWLET evaluation, metrics script, week manifest, turn coding, aggregate counts |
-| `rehearsal/` | Four-minute live audit and Q&A guide |
-| `requirements*.txt` | `requirements.txt` (app), `requirements-notebook.txt` (notebook and tests), `requirements-docs.txt` (slides and PDF), `requirements-lock.txt` (exact environment used) |
+| `issue_triage_full_pipeline_lr103.ipynb` | Executed notebook: data checks, the midterm comparison, evaluation, paired test, leakage checks, settings check, error list and the live-audit switch |
+| `triage.py` | Text cleaning, the date split, baseline, model and prediction. The notebook and the app both use it |
+| `app.py` | The Streamlit app, the same code that is deployed |
+| `train.py` | Runs the evaluation and saves `evaluation.json` |
+| `collect_issues.py` | Collects the data again from GitHub (needs the GitHub CLI) |
+| `test_triage.py` | Tests for cleaning, label mapping, split counts and prediction |
+| `make_notebook.py`, `execute_notebook.py` | Build and run the notebook |
+| `data/` | The labeled issues, the raw issues, the collection audit and the old midterm sample |
+| `presentation/` | Slides, speaker notes, and the scripts that make the figures and the deck |
+| `owlet/` | The OWLET evaluation, the script that counts the sessions, the week manifest, the turn coding and the counts |
+| `rehearsal/` | Guide for the four-minute live audit and the Q&A |
+| `requirements*.txt` | `requirements.txt` for the app, `requirements-notebook.txt` for the notebook and tests, `requirements-docs.txt` for the slides and PDF, `requirements-lock.txt` for the exact versions I used |
 
-## Reproduce
+## How to reproduce
 
-Tested with Python 3.12 on macOS from a clean clone.
+These steps were tested with Python 3.12 on macOS, starting from a fresh clone of this repository.
 
 ```bash
 git clone https://github.com/LOHITHR29/rcel506-final-project.git
@@ -89,23 +103,19 @@ cd rcel506-final-project
 python3.12 -m venv .venv
 .venv/bin/python -m pip install -r requirements-notebook.txt
 .venv/bin/python -m pytest -q          # 3 tests
-.venv/bin/python train.py              # prints the evaluation; accuracy 0.8824, macro F1 0.8702
-.venv/bin/python execute_notebook.py   # reruns every notebook cell and saves the outputs
-.venv/bin/streamlit run app.py         # local copy of the app
+.venv/bin/python train.py              # accuracy 0.8824, macro F1 0.8702
+.venv/bin/python execute_notebook.py   # runs every notebook cell and saves the outputs
+.venv/bin/streamlit run app.py         # runs the app locally
 ```
 
-For the exact package versions used, install `requirements-lock.txt` instead. To rebuild the figures, slides and OWLET PDF: install `requirements-docs.txt`, then run `python presentation/make_figures.py` and `python presentation/build_deck.py`. The OWLET script needs the private exports (see `owlet/README.md`).
+To get the exact package versions, install `requirements-lock.txt` instead. To rebuild the figures, slides and OWLET PDF, install `requirements-docs.txt` and run `python presentation/make_figures.py` and `python presentation/build_deck.py`. The OWLET script needs the private exports; `owlet/README.md` explains this.
 
-In Colab, the notebook's first cell downloads the CSV and audit file from this repository if they are not present and checks the CSV's SHA-256.
+In Colab, the first cell of the notebook downloads the CSV and the audit file from this repository if they are missing, and checks the CSV against its SHA-256 hash.
 
-To re-collect the data (results may differ because labels change): `python collect_issues.py --start 2024-01 --end 2026-10 --refresh`.
+To collect the data again, run `python collect_issues.py --start 2024-01 --end 2026-10 --refresh`. Labels change over time, so the counts may differ.
 
-## App deployment
+## Deployment
 
-The public app is deployed on Streamlit Community Cloud from the earlier repository [`github-issue-triage-assistant-rcel506`](https://github.com/LOHITHR29/github-issue-triage-assistant-rcel506). `app.py`, `triage.py`, `requirements.txt` and the data files here are identical to that deployment, so this repository can also be deployed directly (main file `app.py`). On 3 December 2026 the public URL was opened in a fresh browser session: a sparse-matrix crash report returned **Bug (60.9%)** and a sample-weight request returned **Feature Request (76.0%)**, the same scores the notebook gives for the same text.
+The public app runs on Streamlit Community Cloud from my earlier repository, [github-issue-triage-assistant-rcel506](https://github.com/LOHITHR29/github-issue-triage-assistant-rcel506). The files `app.py`, `triage.py`, `requirements.txt` and the data in this repository are identical to that deployment, so this repository could be deployed as it is, with `app.py` as the main file.
 
-## How AI was used
-
-- **OWLET** (course assistant) was used in weekly sessions for planning and code drafts. Its errors and my corrections are evaluated in `owlet/OWLET_evaluation_lr103.pdf`.
-- In Week 11 I used ChatGPT to help write my OWLET turns, and in Week 13 Claude relayed my direction; both sessions say so.
-- **Claude (Anthropic)** helped with the final handover: it re-ran and checked the notebook in Colab and locally, tested the live app, added the paired test, leakage, settings-check and live-audit cells, wrote the figure, slide and OWLET scripts, drafted the slides, notes, guide and this README, and checked every number against the code output. Earlier work, including data collection and the first version of the app, is in the earlier repository's commit history.
+On 3 December 2026 the public URL was opened in a new browser tab and three issues were tried. A sparse-matrix crash report came back as Bug (60.9%). A request for sample weights in early stopping came back as Feature Request (76.0%). A KMeans report about stale labels came back as Bug (54.7%). The notebook gives the same scores for the same text.

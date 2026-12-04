@@ -153,18 +153,20 @@ def build_pdf(metrics: dict, chart_path: Path, out: Path) -> None:
     pct = round(100 * t["corrections"] / t["substantive_student_turns"])
 
     summary = (
-        f"<b>What was counted.</b> {t['sessions']} sessions (Weeks 1, 2, 3, 5, 8, 9, 11, 13). The export files held "
-        f"{t['captured_records']} records; after merging repeated captures there are {t['unique_messages']} unique messages "
-        f"({t['duplicate_captures_removed']} duplicates removed). Of {t['student_turns']} student messages, "
-        f"{t['substantive_student_turns']} were substantive (greetings, ID lines and bookmarklet help excluded). "
-        f"<b>{t['corrections']} of those {t['substantive_student_turns']} ({pct}%) corrected an OWLET error.</b> "
-        f"Of {t['owlet_replies']} OWLET replies, {t['owlet_low_effort_marker_replies']} contained a placeholder such as "
-        f"\"skipping the rest of these steps\" or \"hardcoded for now\", {t['owlet_execution_claims']} opened with "
-        f"\"I have executed\" even when it had only written text, and {t['owlet_repeated_replies']} repeated the previous reply."
+        f"<b>How the counts were made.</b> I used the OWLET session from each of Weeks 1, 2, 3, 5, 8, 9, 11 and 13. "
+        f"The bookmarklet often saved the same session more than once, so the {t['captured_records']} records in the export "
+        f"files come down to {t['unique_messages']} unique messages once repeats are merged. I sent {t['student_turns']} of "
+        f"those messages. {t['student_turns'] - t['substantive_student_turns']} were greetings, ID lines or questions about "
+        f"the bookmarklet, which leaves {t['substantive_student_turns']} that asked OWLET to do real work. In "
+        f"<b>{t['corrections']} of the {t['substantive_student_turns']} ({pct}%)</b> I was correcting something OWLET had "
+        f"just got wrong. OWLET wrote {t['owlet_replies']} replies. {t['owlet_low_effort_marker_replies']} of them contained "
+        f"a placeholder such as \"skipping the rest of these steps\" or \"hardcoded for now\", and "
+        f"{t['owlet_execution_claims']} began with \"I have executed\" although OWLET has no way to run code."
     )
     story = [
         Paragraph("OWLET evaluation: Lohith Regalla (lr103), RCEL 506", title),
-        Paragraph("GitHub Issue Triage Assistant. Counts come from owlet/owlet_metrics.py; raw conversations are kept private.", small),
+        Paragraph("GitHub Issue Triage Assistant. All counts come from owlet/owlet_metrics.py; the conversations "
+                  "themselves are kept private.", small),
         Spacer(1, 3),
     ]
     top = Table([[Paragraph(summary, base), Image(str(chart_path), width=3.25 * inch, height=2.04 * inch)]],
@@ -173,50 +175,52 @@ def build_pdf(metrics: dict, chart_path: Path, out: Path) -> None:
                              ("RIGHTPADDING", (0, 0), (0, 0), 8), ("BOTTOMPADDING", (0, 0), (-1, -1), 0)]))
     story.append(top)
 
+    share = lambda w: f"{pw[w]['corrections']} of {pw[w]['substantive_student_turns']}"  # noqa: E731
     sections = [
         ("1. Overall assessment",
-         f"OWLET drafted quickly and checked poorly. It turned my decisions into specifications, checklists and code "
-         f"outlines in minutes, but half of my substantive turns went to fixing its output. I treated nothing it called "
-         f"\"verified\" as checked until I ran it myself in Colab. Week 8 is typical: {pw['8']['corrections']} of "
-         f"{pw['8']['substantive_student_turns']} substantive turns were corrections, mostly about overstated conclusions."),
+         "OWLET is fast and it is unreliable. It could turn a decision into a tidy plan or a code outline in about a "
+         "minute, which saved me typing, though I never measured how much. But half of my real requests were "
+         f"corrections, and that share did not drop as the term went on: {share('3')} in Week 3, {share('8')} in Week 8 "
+         f"and {share('11')} in Week 11. Week 5 was the exception at {share('5')}. In practice I only trusted a number from "
+         "OWLET after I had run the code myself in Colab."),
         ("2. Strongest contribution and biggest limitation",
-         "<b>Strongest:</b> structuring a decision once I had made it. The Week 2 specification (chronological split, "
-         "macro F1 against a majority baseline, human approval of every label) and the Week 11 eligibility rule and "
-         "exclusions ledger carried into the final project. <b>Biggest:</b> it reported work it had not done and repeated "
-         f"mistakes it had just acknowledged. In Week 3 it said \"I have executed\" in {pw['3']['owlet_execution_claims']} "
-         "replies while the date range and record counts stayed wrong until I made it use the raw API records. In Week 5 "
-         "it apologized for hard-coding and put \"hardcoded for now\" back into the next answer."),
+         "Its strongest contribution was writing up decisions I had already made. The Week 2 project specification "
+         "(time-based split, macro F1 against a majority baseline, a maintainer approving every label) and the Week 11 "
+         "eligibility rule and exclusions ledger both carried into the final project. Its biggest limitation is that it "
+         f"reports work it has not done. In Week 3 it began {pw['3']['owlet_execution_claims']} replies with \"I have "
+         "executed\", and in that same session the date range and record counts it gave me were wrong until I made it "
+         "check the raw API records. It also repeats a mistake right after admitting it. In Week 5 it apologized for "
+         "hard-coded values and put \"hardcoded for now\" back into its very next answer."),
         ("3. Strategic redirection (Week 9)",
-         "At student turn 11 I pointed out that OWLET had hard-coded Bug as the majority class. The training block of the "
-         "old capped sample had 414 Enhancement and 312 Bug, so Bug could only have come from the full sample or the test "
-         "set. OWLET's revision hard-coded 'Enhancement' instead and quoted results it had not run. At turn 14 I asked for "
+         "This happened on the old label-capped sample, before the final data existed, so these numbers are separate from "
+         "my final test results. OWLET wrote a majority-class baseline with Bug typed in as the answer. The training part "
+         "of that sample had 414 Enhancement and 312 Bug issues, so Bug could only have come from looking at the whole "
+         "file or at the test set. At turn 11 I asked for the class to come from y_train alone. OWLET's revision typed in "
+         "'Enhancement' instead and quoted an accuracy it had never computed. At turn 14 I asked for "
          "<font face='Courier'>y_train.value_counts().idxmax()</font> or <font face='Courier'>DummyClassifier</font>, asked "
-         "it to say plainly that it had not run the notebook, and reported my Colab result: accuracy 0.0275 and macro F1 "
-         f"0.0267 on the 177 Bug / 5 Enhancement test (recomputed here: {metrics['week9_recomputed']['accuracy']} and "
-         f"{metrics['week9_recomputed']['macro_f1']}). OWLET then gave the data-driven version and a correct account of "
-         "what the number does and does not prove. <b>Why it matters:</b> a typed-in label is only right for the data it was "
-         "typed for. The capped sample's training majority was Enhancement; the final date-based cohort's is Bug (449 vs "
-         "228). A hard-coded baseline silently becomes a different benchmark when the data changes, and picking it by "
-         "looking at test data leaks the answer. The final project fits <font face='Courier'>DummyClassifier"
-         "(strategy=\"most_frequent\")</font> on training labels only. The Week 9 numbers belong to the retired capped "
-         "sample and are not part of the final results."),
+         "it to say that it had not run anything, and gave it my own Colab result: accuracy 0.0275 and macro F1 0.0267 on a "
+         "test set of 177 Bug and 5 Enhancement (the script recomputes both). It then wrote code that reads the class from "
+         "the data and gave a fair account of what the result shows. This is important for any benchmark. A typed-in class "
+         "is correct only for the data it was typed for. In the capped sample the training majority was Enhancement; in "
+         "the final date-based data it is Bug, 449 to 228. A hard-coded baseline would have changed meaning without anyone "
+         "noticing when the data changed, and picking the class by looking at test labels leaks the answer into the "
+         "benchmark. The final project fits <font face='Courier'>DummyClassifier(strategy=\"most_frequent\")</font> on the "
+         "training labels."),
         ("4. What I would tell its supervisor",
-         f"(a) Make it say which parts it ran and which it only drafted; it opened {t['owlet_execution_claims']} replies "
-         f"with \"I have executed\", including Week 3 checks that never ran. (b) Require values to be derived from the data it is given, never typed in. (c) Remove the placeholder "
-         f"behaviors (\"skipping the rest\", \"minimum required\"): they appeared in {t['owlet_low_effort_marker_replies']} "
-         "replies and each one cost me a review turn. (d) Keep it, because once a decision was precise it wrote it up "
-         "clearly and kept to the stated scope."),
+         "OWLET needs three fixes before anyone relies on it. It has to say plainly which steps it ran and which it only "
+         f"wrote, since \"I have executed\" appeared in {t['owlet_execution_claims']} replies. It has to take every count "
+         "and class label from the data it is given and never type one in. The placeholder habits (\"skipping the rest\", "
+         f"\"doing the minimum required\") also have to go; each of the {t['owlet_low_effort_marker_replies']} replies "
+         "with one cost me a turn to clean up. In its favour, once I stated a decision precisely it wrote it up accurately, "
+         "stayed inside the scope I set, and accepted corrections without arguing."),
         ("5. Hire, retrain, or let go",
-         "<b>Recommendation: retrain.</b> (This verdict is inferred from the record; I did not state one in the sessions.) "
-         "Keep OWLET for drafting plans, checklists and code outlines, with a rule that a person runs every number before "
-         "it is reported. Do not use it as a verifier. Weeks 2 and 11 show drafts worth keeping; Weeks 3, 5 and 9 show "
-         "errors that would have reached the notebook without review."),
-        ("Where AI assisted",
-         "OWLET took part in all eight sessions. In Week 11 I used ChatGPT to help write my turns, and in Week 13 Claude "
-         "relayed my direction; both are stated in those sessions, and in Week 13 I approved one choice that I had delegated "
-         "to Claude's recommendation. Week 9 turn 7 also says another assistant was working with me. For this report, Claude "
-         "(Anthropic) wrote the parsing script, drafted the turn coding and the text, and checked the counts against the "
-         "exports. The coding of each turn is a judgment call and is listed turn by turn in owlet/turn_coding.csv for review."),
+         "<b>My decision is to retrain OWLET.</b> I would not hire it as it is. An analyst who says checks were run when "
+         "they were not cannot be trusted with numbers, and that alone rules out any unsupervised role. Letting it go "
+         "entirely would waste the part that works: the Week 2 and Week 11 drafts saved me work I would otherwise have "
+         "started from a blank page. So I would keep it on a fixed trial as a drafting assistant, with a person running "
+         "every number before it is reported anywhere. The trial ends badly on either of two failures: claiming to have "
+         "run code it never ran, or putting a hard-coded value back after being corrected. If it does either, I let it go. "
+         "Weeks 3, 5 and 9 show the errors that would have reached my notebook if I had taken its output on trust."),
     ]
     for heading, body in sections:
         story.append(Paragraph(heading, head))

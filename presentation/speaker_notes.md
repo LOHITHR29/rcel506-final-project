@@ -1,65 +1,65 @@
-# Final presentation: timed speaker notes
+# Final presentation: speaker notes with timings
 
-Lohith Regalla (lr103), RCEL 506. Slot: 8 minutes. Timing check: words / 140 words per minute.
+Lohith Regalla (lr103), RCEL 506. Slot: 8 minutes. Timings assume about 140 spoken words a minute.
 
 ## Bug or feature request?  (0:00 to 0:40)
 
-Here is a real issue from scikit-learn's tracker this year. The title says StandardScaler partial_fit replaces an existing variance with NaN when a new batch has an all-NaN feature. Someone on the maintainer team has to read that and decide: is something broken, or is someone asking for new behavior? It's broken. It's a bug, and it belongs with the people who fix bugs. My project suggests that first label so the maintainer starts from a guess instead of a blank. Keep this issue in mind, because my model got it wrong, and I'll come back to it.
+This is a real issue from scikit-learn's tracker, opened this year. It says StandardScaler's partial_fit replaces an existing variance with NaN when a new batch has a feature that's all NaN. Somebody on the maintainer team has to read that and decide where it goes. Is something broken, or is someone asking for new behavior? Here it's broken, so it's a bug, and it should go to the people who fix bugs. My project gives the maintainer a first guess at that label. Remember this issue, because my model got it wrong, and I'll come back to it.
 
 *98 words, about 42 seconds*
 
-## What the app decides, and what it doesn't  (0:40 to 1:10)
+## What the app does  (0:40 to 1:10)
 
-So the decision is narrow. The app reads only the title and description, the same text a maintainer sees when the issue opens. It suggests Bug or Feature Request, and a person accepts or changes it. It never writes a label to GitHub. And it only covers those two types. About half of all scikit-learn issues are something else, like documentation, CI, or questions, and those still need a manual route.
+The decision here is narrow. The app reads only the title and the description, which is exactly what a maintainer sees when the issue opens. It suggests Bug or Feature Request, and a person keeps it or changes it. It never writes a label to GitHub. It also only knows those two types. About half of scikit-learn's issues are something else, like documentation or CI, and a person still has to route those.
 
-*71 words, about 30 seconds*
+*73 words, about 31 seconds*
 
 ## At the midterm, the test set was broken  (1:10 to 2:10)
 
-At the midterm I had a problem I hadn't solved. My data was 1,000 closed issues, 500 requested per label. Because each label had its own cap, the Bug pages only reached back to late 2023, while Enhancement went back to 2013. When I split by time, the newest 20 percent had 177 bugs and 5 enhancements. You can't test a two-class model on five examples of one class, so I didn't train one. I found this myself, in my Week 7 provenance note and my Week 8 log. On feedback: Professor Edgar's early feedback was that my first project idea didn't have a clear practical problem, which is why I switched to issue triage. For the midterm itself, Canvas had no written comments when I checked on October 16, so I'm not presenting any of these fixes as a response to midterm feedback.
+At the midterm I had a problem I hadn't solved yet. My data was 1,000 closed issues, 500 asked for per label. Each label had its own cap, so the bug pages only reached back to late 2023 while the enhancement pages went back to 2013. When I split by date, the newest 20 percent had 177 bugs and 5 enhancements. You can't test a two-class model on five examples of one class, so I didn't train one. I found this problem myself. On feedback: Professor Edgar told me in Week 2 that my first project idea didn't have a clear practical problem, which is why I moved to issue triage. For the midterm itself, Canvas had no written comments when I checked on October 16, so I'm not presenting any of these fixes as a response to midterm feedback.
 
-*144 words, about 62 seconds*
+*140 words, about 60 seconds*
 
 ## The fix: every issue, month by month  (2:10 to 3:20)
 
-Here's the fix. Instead of asking for a fixed number per label, I collected every issue created in each month from January 2024 to October 2026, and checked that the number fetched matched GitHub's count for every month. That's 1,757 issues. I followed the repository's own label guide: Bug maps to Bug, and Enhancement or New Feature map to Feature Request. 907 issues had neither label and 3 had both, so they're excluded. That leaves 847. Now the newest 20 percent has 119 bugs and 51 feature requests, which is the repository's real mix. You can check every count in the collection audit file and in the notebook section called What changed after the midterm.
+Here's the fix. I stopped asking for a fixed number per label. Instead I collected every issue created in each month from January 2024 to October 2026, and checked each month against GitHub's own count. That gave 1,757 issues. I used the repository's label guide: Bug stays Bug, and Enhancement or New Feature both count as a feature request. 907 issues had neither label and 3 had both, so I left them out, which leaves 847. The newest 20 percent now has 119 bugs and 51 feature requests, and that's the repository's real mix. The counts are in the collection audit file, and the notebook has a section that shows the old problem next to the new data.
 
-*115 words, about 49 seconds*
+*118 words, about 51 seconds*
 
 ## A fair test: oldest 677 train, newest 170 test  (3:20 to 3:55)
 
-The test is in time order. The model trains on the oldest 677 issues, up to February 17th, and is tested on the newest 170. The vocabulary is learned from training text only. Before training I strip words like bug and feature, the issue-template headings, and the version dumps, so the model has to use what the person actually wrote. I checked: no label words are left, and there are no copies or near-copies across the split. The settings were fixed before I looked at the test set.
+The test runs in time order. The model learns from the oldest 677 issues, up to February 17th, and I test it on the newest 170. The vocabulary comes from training text only. Before training I strip out words like bug and feature, the template headings, and the version dumps, so the model has to work from what the person actually wrote. I checked afterwards: there are no label words left, and no test issue is a copy or near copy of a training issue. I fixed the settings before I looked at the test set.
 
-*88 words, about 38 seconds*
+*96 words, about 41 seconds*
 
-## Against the simplest rule: 150 right vs 119  (3:55 to 5:05)
+## 150 right, against 119 for the simplest rule  (3:55 to 5:05)
 
-The comparison is against the simplest rule there is: always say Bug, because Bug is the majority in the training data. That rule gets 119 of the 170 right. The model gets 150. It finds 49 feature requests the rule misses, and it sends 18 real bugs to the feature-request queue, so the net gain is 31. Accuracy goes from 70 to 88 percent. Macro F1, which weights both classes equally, goes from 0.41 to 0.87. The rule scores 0.41 because it never finds a single feature request. Both are judged on the same issues, so I used a paired test. It says a gain this size is very unlikely to be luck in this test period. It doesn't promise the same gain next year.
+I compare against the simplest rule there is: always say Bug, because most of the training issues are bugs. That rule gets 119 of the 170 right. The model gets 150. It finds 49 feature requests the rule misses, and it sends 18 real bugs to the feature-request queue, so the net gain is 31. Accuracy goes from 70 to 88 percent. Macro F1 weights the two classes equally, and it goes from 0.41 to 0.87; the rule only scores 0.41 because it never finds a single feature request. Both are judged on the same issues, so I used a paired test, and it says a gain this big is very unlikely to be luck in this test period. It doesn't tell us about next year.
 
-*125 words, about 54 seconds*
+*126 words, about 54 seconds*
 
-## The cost: 18 real bugs sent to the feature queue  (5:05 to 6:15)
+## 18 real bugs went to the feature queue  (5:05 to 6:15)
 
-Now the cost. The model sent 18 bugs to the feature-request queue, and the StandardScaler issue from my first slide is one of them. These aren't cosmetic. They include scalers producing NaN statistics, a wrong best score in RidgeClassifierCV, and thread-based Parallel corrupting warning filters. A bug sitting in the feature queue waits on a slower, discussion-based process, so the user who reported a wrong number waits longer. I didn't measure that delay. Here's the practical rule: when the model says Bug, it was right 101 of 103 times. When it says Feature Request, it was right 49 of 67 times. So a maintainer should double-check every Feature Request suggestion. Sixteen of the 18 mistakes had scores between 0.51 and 0.58, barely past a coin flip. A review band could catch most of them, but that cutoff has to be set on training data first. I won't pick it from the test set.
+Now the cost. The model sent 18 bugs to the feature-request queue, and the StandardScaler issue from my first slide is one of them. These are real problems, like scalers producing NaN statistics. A bug in the feature queue goes through a slower process, so whoever reported it waits longer for a fix, though I didn't measure how much longer. Here's the rule I'd give maintainers. When the model says Bug, it was right 101 times out of 103. When it says Feature Request, it was right 49 times out of 67, so every Feature Request suggestion gets a second look. Sixteen of the 18 mistakes scored between 0.51 and 0.58, barely over a coin flip. A review band could probably catch most of them, but I'd have to set that cutoff on training data. Picking it from the test set would spoil the test.
 
-*153 words, about 66 seconds*
+*145 words, about 62 seconds*
 
 ## Try it  (6:15 to 6:50)
 
-The app is live. It has three tabs: try an issue, the evaluation, and the data. This morning I typed in a sparse matrix bug report and got Bug, at 61 percent. A request to add sample weights to early stopping got Feature Request, at 76 percent. Those scores are model outputs, not calibrated confidence. The same inputs give the same numbers in the notebook.
+The app is live, with tabs to try an issue, see the evaluation and look through the data. If you type in a sparse-matrix bug report, it says Bug, at 61 percent. A request to add sample weights to early stopping comes back as Feature Request, at 76 percent. Those percentages come straight from the model, so please don't read them as confidence. The notebook gives the same numbers for the same text.
 
-*65 words, about 28 seconds*
+*73 words, about 31 seconds*
 
-## Recommendation: a reviewed pilot, not auto-labeling  (6:50 to 7:35)
+## Recommendation: a four-week reviewed pilot  (6:50 to 7:35)
 
-My recommendation: don't turn on automatic labels. Run a four-week pilot where maintainers see the suggestion and still decide. Alternate new issues between with-suggestion and without, and measure three things: seconds from opening an issue to the first label, how often the maintainer changes the suggestion, and how long bugs the model called Feature Request wait for a first response. Keep the manual route for everything outside the two classes. If the suggestion doesn't save reviewer time, or misrouted bugs wait longer, stop. I haven't measured any time saved yet, so I'm not claiming any.
+So my recommendation is a four-week pilot, with maintainers seeing the suggestion and still deciding. Nothing gets labeled automatically. New issues alternate between showing the suggestion and hiding it, and we measure how many seconds it takes to put the first label on, how often the maintainer changes the suggestion, and how long the bugs the model called feature requests wait for a first reply. Everything outside the two classes keeps its manual route. If reviewer time doesn't go down, or those bugs wait longer, we stop. I haven't measured any time saved yet, so I'm not claiming any.
 
-*95 words, about 41 seconds*
+*99 words, about 42 seconds*
 
 ## Check it yourself  (7:35 to 7:50)
 
-Everything I've shown is in one repository: the notebook, the data, the app code, and the reproduction commands. Thank you. I'm happy to take questions.
+Everything I've shown is in one repository: the notebook, the data, the app code and the commands to reproduce it. Thanks. I'm happy to take questions.
 
-*25 words, about 11 seconds*
+*26 words, about 11 seconds*
 
-**Total: 979 words, about 7.0 minutes at 140 words per minute.**
+**Total: 994 words, about 7.1 minutes at 140 words per minute.**

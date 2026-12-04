@@ -29,15 +29,15 @@ cells = [
     md("""
 # GitHub Issue Triage Assistant
 
-**Lohith Regalla (lr103) | RCEL 506 | Final project notebook**
+Lohith Regalla (lr103), RCEL 506 final project notebook
 
-## Question and value
+## The question
 
-Can the title and description of a newly opened scikit-learn issue help a maintainer decide whether it is a **Bug** or a **Feature Request**? The app offers a preliminary suggestion for human review. Its possible value is less first-pass sorting work. This notebook does not measure staff time saved.
+Can the title and description of a new scikit-learn issue help a maintainer decide whether it is a Bug or a Feature Request? The app makes a first suggestion and a maintainer reviews it. If it works, the maintainer spends less effort on the first sort. This notebook does not measure how much time that saves.
 
-The target is based on the repository's labels at collection time. **Bug** maps to Bug. **Feature Request** maps to Enhancement or New Feature, following the repository's [label guide](https://github.com/scikit-learn/scikit-learn/wiki/labels). Issues with neither category or with both categories are outside this binary experiment.
+The target comes from the repository's labels at the time the data was collected. Bug is Bug. Enhancement and New Feature both count as Feature Request, as in the repository's [label guide](https://github.com/scikit-learn/scikit-learn/wiki/labels). Issues with neither label, or with both, are left out of this two-class experiment.
 
-The collection covers issues created from January 2024 through October 2026. It queries every month and checks each page count. Email addresses in issue text were redacted before saving. The saved data makes this notebook reproducible without a GitHub token. This is a repository-specific evaluation, not a promise of reliable automatic labeling.
+The data covers issues created from January 2024 to October 2026. Every month was queried separately and the page counts were checked. Email addresses in issue text were redacted before saving. Because the data is saved in the repository, the notebook runs without a GitHub token. The results apply to scikit-learn and to this period; they say nothing yet about automatic labeling in other projects.
 """),
     code(f"""
 from pathlib import Path
@@ -69,7 +69,7 @@ print("Collected at:", audit["retrieved_at"])
     md("""
 ## 1. Read and verify the data
 
-The extraction used GitHub issue search with `is:issue`, so pull requests are excluded by the query. It fetched every page for each creation month and rejected any incomplete month. Labels are a snapshot at retrieval, so a later label change can affect the historical target. The raw cohort and month-level audit are bundled in the repository.
+The data was collected with GitHub's issue search using `is:issue`, which leaves out pull requests. Every page was fetched for each month, and a month was rejected if any page was missing. Labels are as they stood on the collection date, so a label changed later would change the target. The raw issues and the month-by-month audit are both in the repository.
 """),
     code(SOURCE.read_text()),
     code("""
@@ -105,7 +105,7 @@ plt.tight_layout()
 plt.show()
 """),
     md("""
-More than half of the collected issues have neither target label. The app is therefore a **binary suggestion tool for the defined subset**, and a maintainer must route other issue types.
+More than half of the collected issues have neither label. The app can only suggest Bug or Feature Request, so a maintainer still has to route every other kind of issue.
 """),
     code("""
 by_quarter = (issues.assign(quarter=issues.created_at.dt.tz_localize(None).dt.to_period("Q").astype(str))
@@ -126,7 +126,7 @@ display(by_quarter)
     md("""
 ### What changed after the midterm
 
-The Week 7 midterm used a different sample: 1,000 closed issues fetched as 500 per requested label, cleaned to 908. Because each label had its own cap, Bug pages reached back only to late 2023 while Enhancement pages reached back to 2013. A time split of that file left almost no Enhancement issues in the newest 20%. The cell below reproduces that problem from the archived file. The final project replaced it with every issue created in each month from January 2024 through October 2026, so the class mix in each period is the repository's own mix, not an artifact of the caps.
+The Week 7 midterm used a different sample: 1,000 closed issues fetched as 500 per label and cleaned down to 908. Each label had its own cap, so the Bug pages reached back only to late 2023 while the Enhancement pages went back to 2013. Split by date, that file left almost no Enhancement issues in the newest 20%. The cell below shows the problem using the old file. The final project replaced it with every issue created in each month from January 2024 to October 2026, so the mix of classes in each period is the one the repository actually had.
 """),
     code("""
 old_name = "scikit_learn_issues_bug_enhancement_sample.csv"
@@ -144,9 +144,9 @@ print("Final cohort:", len(issues), "issues,", issues.created_at.min().date(), "
     md("""
 ## 2. Train and test in time order
 
-The oldest 80% of usable issues are training data and the newest 20% are held out for testing. TF-IDF learns its vocabulary only from training text inside the pipeline. The model uses title and body after removing explicit target words, issue-template headings, the generic “No response” placeholder, and the automatic Versions section. Dates, labels, IDs, and other metadata are never model inputs.
+The oldest 80% of the usable issues are used for training and the newest 20% are held back for testing. TF-IDF learns its vocabulary from the training text only, inside the pipeline. The model reads the title and body after explicit label words, issue-template headings, the "No response" placeholder and the automatic Versions section have been removed. Dates, labels, issue numbers and other metadata are never given to the model.
 
-The majority-class classifier uses training labels only. Macro F1 gives equal weight to each class.
+The majority-class baseline is fitted on the training labels only. Macro F1 gives each class equal weight.
 """),
     code("""
 result = fit_and_evaluate(issues)
@@ -164,7 +164,7 @@ display(pd.DataFrame(result.metrics["model"]["per_class"]).T)
     md("""
 ### Same 170 issues, side by side
 
-Both systems see the same held-out issues, so the fair comparison is paired: on how many issues is one right and the other wrong? An exact McNemar test uses only those disagreements. A paired bootstrap (5,000 resamples of the 170 issues, fixed seed) gives a range for the gain. These describe this one holdout period. They do not prove the gain will hold for future issues.
+Both systems are tested on the same issues, so the comparison is paired: on how many issues is one right and the other wrong? The exact McNemar test uses only those disagreements. A paired bootstrap (5,000 resamples of the 170 issues, fixed seed) gives a range for the gain. Both describe this one test period. Future issues could give a different result.
 """),
     code("""
 import numpy as np
@@ -198,7 +198,7 @@ print("Paired bootstrap 95% interval, macro F1 gain:", np.percentile(gain_f1, [2
     md("""
 ### Confusion matrix
 
-Rows are the maintainer label snapshot; columns are the model's suggestion. The top-right cell counts real bugs that would be suggested as feature requests.
+Rows are the maintainer labels and columns are the model's suggestions. The top-right cell is the number of real bugs that would be suggested as feature requests.
 """),
     code("""
 matrix = pd.DataFrame(result.metrics["model"]["confusion_matrix"], index=LABELS, columns=LABELS)
@@ -220,7 +220,7 @@ plt.show()
     md("""
 ### Leakage and duplicate checks
 
-These checks look for shortcuts the model could use instead of the issue's meaning: label words left in the text, the same issue text on both sides of the split, and near-copies. The near-duplicate check fits its vocabulary on training text only. The top-weighted terms are printed so a reader can judge whether they are reasonable signals.
+These checks look for shortcuts the model could take: label words left in the text, the same issue text on both sides of the split, and near copies. The near-duplicate check learns its vocabulary from training text only. The terms with the largest weights are printed so a reader can judge whether they make sense.
 """),
     code("""
 import re
@@ -246,7 +246,7 @@ print("Terms pushing toward Feature Request:", ", ".join(terms[order[-15:]]))
     md("""
 ### How the model settings were chosen
 
-The settings in `fit_and_evaluate` were declared before the final test was run: word and two-word TF-IDF terms, terms in at least two training issues, sublinear term frequency, and Logistic Regression with balanced class weights (training data is about two-thirds Bug). They were not tuned on the 170 test issues. The cell below is a training-only check: it splits the 677 training issues in time order again (oldest 80% / newest 20%) and scores a few alternatives on that inner validation block. That block has only 28 feature requests, so small differences are noise. The final settings were left unchanged.
+The settings in `fit_and_evaluate` were fixed before the final test was run: single words and two-word phrases, terms that appear in at least two training issues, sublinear term frequency, and logistic regression with balanced class weights (about two-thirds of the training issues are bugs). Nothing was tuned on the 170 test issues. The cell below is a check that uses training data only. It splits the 677 training issues by date again, oldest 80% and newest 20%, and scores a few other settings on the newer part. That part has only 28 feature requests, so small differences mean little, and the final settings were left as they were.
 """),
     code("""
 from sklearn.linear_model import LogisticRegression
@@ -271,7 +271,7 @@ display(pd.DataFrame(rows))
     md("""
 ### Errors to inspect
 
-Every test issue the model got wrong, with a link to the original issue on GitHub.
+Every test issue the model got wrong, with a link to the issue on GitHub.
 """),
     code("""
 errors = result.test.loc[[actual != predicted for actual, predicted in
@@ -285,7 +285,7 @@ display(errors.head(10))
     md("""
 ## 3. Live audit and example
 
-**Live code change.** `TEXT_SOURCE` controls what the model reads. The final setting is `"title_and_body"`. Change it to `"title_only"` and rerun this one cell: the split, model settings, and baseline stay the same, and only the input text changes. Set it back to `"title_and_body"` and rerun to restore the reported result.
+`TEXT_SOURCE` sets what the model reads, and the reported setting is `"title_and_body"`. For the live code change, set it to `"title_only"` and rerun this one cell. The split, the settings and the baseline stay the same; only the input text changes. Set it back to `"title_and_body"` and rerun to get the reported result again.
 """),
     code("""
 TEXT_SOURCE = "title_and_body"   # live audit: change to "title_only", rerun, then change back
@@ -299,7 +299,7 @@ print("Accuracy:", audit_result.metrics["model"]["accuracy"], "| macro F1:", aud
 print("Confusion matrix [[Bug->Bug, Bug->FR], [FR->Bug, FR->FR]]:", audit_result.metrics["model"]["confusion_matrix"])
 """),
     md("""
-Change `year` below to inspect any creation year in the saved data. Rerun the cell and the count and rows will update.
+Change `year` below to look at any creation year in the saved data. Rerun the cell and the count and rows update.
 """),
     code("""
 year = 2026
@@ -327,17 +327,17 @@ print("Bug report:", predict_issue(result, bug_title, bug_body))
 print("Feature request:", predict_issue(result, feature_title, feature_body))
 """),
     md("""
-## Interpretation and limits
+## What the results show
 
-On the 170 newest issues, always suggesting Bug is right 119 times. The text model is right 150 times. It recovers 49 feature requests the baseline misses and sends 18 real bugs toward the feature-request queue, a net gain of 31 correct first-pass suggestions. The exact McNemar test (p < 0.001) says this gain is unlikely to be chance within this holdout.
+On the 170 newest issues, always suggesting Bug is right 119 times and the text model is right 150 times. The model finds 49 feature requests that the baseline misses and sends 18 real bugs toward the feature-request queue, a net gain of 31 correct first suggestions. The exact McNemar test (p < 0.001) makes chance an unlikely explanation for the gain within this test period.
 
-The text model improves on the majority-class baseline on this saved, chronological holdout. This supports a **proof of concept** for human-reviewed first-pass triage within scikit-learn. It does not prove that maintainer time is saved. It also does not cover unlabeled, documentation, CI, or other issue types.
+This is a proof of concept for first-pass triage with a person reviewing every suggestion, inside scikit-learn. It does not show that maintainers save time, and it does not cover unlabeled issues, documentation, CI or any other type.
 
-Labels are the state observed at collection time, not label events reconstructed at creation. The repository's use of labels and issue templates can change. A future operational study should collect another recent cohort, verify label timing, measure reviewer effort, and test a manual-review or abstain route before any automatic labeling.
+Labels were read on the collection date. They were not reconstructed as they stood when each issue was opened, and the repository's labels and templates can change. Before any automatic labeling, a follow-up study should collect a new recent set of issues, check when labels were added, measure reviewer effort, and test a manual route or an abstain option for issues outside the two classes.
 
 Live app: https://scikit-learn-issue-triage-lr103.streamlit.app/
-Final handover repository: https://github.com/LOHITHR29/rcel506-final-project
-App source used by the deployment: https://github.com/LOHITHR29/github-issue-triage-assistant-rcel506
+Repository: https://github.com/LOHITHR29/rcel506-final-project
+Source of the deployed app: https://github.com/LOHITHR29/github-issue-triage-assistant-rcel506
 """),
 ]
 

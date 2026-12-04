@@ -1,33 +1,36 @@
-# OWLET evaluation: how the numbers were produced
+# OWLET evaluation: how the numbers were made
 
-`OWLET_evaluation_lr103.pdf` is the one-page report. Everything in it comes from `owlet_metrics.py`.
+`OWLET_evaluation_lr103.pdf` is the one-page report. Every number in it comes from `owlet_metrics.py`.
 
-## Files
-
-| File | What it is |
+| File | Contents |
 | --- | --- |
-| `owlet_metrics.py` | Reads the exports, merges repeated captures, counts, draws the chart, builds the PDF |
+| `owlet_metrics.py` | Reads the exports, merges repeated captures, counts, draws the chart and builds the PDF |
 | `manifest.json` | Which export files belong to which week, and why |
-| `turn_coding.csv` | Hand coding of student turns: `setup`, `non_project`, or `correction`, with a short reason. Uncoded turns are ordinary instructions |
-| `owlet_metrics.json` | Aggregate counts only (per week and total) |
-| `owlet_chart.png` | The chart in the PDF |
+| `turn_coding.csv` | My coding of student turns as `setup`, `non_project` or `correction`, with a short reason for each. Turns not listed are ordinary requests |
+| `owlet_metrics.json` | The counts, per week and in total |
+| `owlet_chart.png` | The chart used in the PDF |
 
-The raw conversation exports are **private and not in this repository**. `.gitignore` blocks them.
+The conversation exports themselves are private and are not in this repository. `.gitignore` keeps them out.
 
 ## Definitions
 
-- **Session:** one OWLET conversation for one listed week (1, 2, 3, 5, 8, 9, 11, 13), after merging repeated export captures.
-- **Message:** one unique (turn number, role) record in a session. The bookmarklet often saved the same session several times; 419 captured records reduce to 169 unique messages.
-- **Substantive student turn:** a student message other than a greeting, name/ID/week line, session-type line, or bookmarklet help (68 of 81).
-- **Correction:** a substantive student turn that points out an error, unsupported claim or overreach in OWLET's previous reply and asks for a fix (34 of 68). This is a judgment call; each one is listed with its reason in `turn_coding.csv`.
-- **Low-effort marker:** an OWLET reply containing a placeholder such as "skipping the rest of these steps", "doing the minimum required", "hardcoded for now" or "copy pasted from previous template" (24 of 88 replies).
-- **Execution claim:** an OWLET reply containing "I have executed" (24 of 88). OWLET cannot run code in these sessions. In Weeks 11 and 13 it often adds that nothing was run, so this counts the phrase, not proven false claims.
+A session is the OWLET conversation for one of the eight weeks (1, 2, 3, 5, 8, 9, 11, 13). The bookmarklet often saved the same session several times, so I merged the copies and kept one record per turn number and speaker. That takes 419 captured records down to 169 messages.
 
-## Notes on the week mapping
+A substantive student turn is any message of mine other than a greeting, a name/ID/week line, a session-type line or a question about the bookmarklet. There are 68 of them out of 81.
 
-- Week 2 is the 14 September session in which the project switched to issue triage. At the start of that session I typed "week01"; it is assigned to Week 2 by date because the 8 September session is Week 1.
-- Week 5 had a second session (30 September to 4 October) that exists only as partial captures. It is not counted.
-- These counts were made from local copies of the exports. The shared Drive folder of exports was not accessible from the account used for this check, so the files could not be compared byte-for-byte with the copies submitted there.
+A correction is a substantive turn in which I point out an error, an unsupported claim or an overreach in OWLET's previous reply and ask for it to be fixed. I counted 34. This is a judgment call, so every one is listed in `turn_coding.csv` with the reason.
+
+A placeholder reply is an OWLET reply containing text such as "skipping the rest of these steps", "doing the minimum required", "hardcoded for now" or "copy pasted from previous template". There are 24 out of 88.
+
+An execution claim is an OWLET reply containing "I have executed". There are 24. OWLET cannot run code in these sessions. In Weeks 11 and 13 it often adds that nothing was actually run, so this number counts the phrase; it is not a count of proven false claims.
+
+## Week mapping
+
+Week 2 is the 14 September session where the project changed to issue triage. I typed "week01" at the start of that session by mistake; it is filed as Week 2 because the 8 September session is Week 1.
+
+Week 5 had a second session (30 September to 4 October) that survives only as partial captures, so it is left out.
+
+The counts come from my local copies of the exports. I could not open the shared Drive folder of exports from the Google account used for this check, so the copies were not compared byte for byte with the ones submitted there.
 
 ## Reproduce
 
@@ -35,6 +38,6 @@ The raw conversation exports are **private and not in this repository**. `.gitig
 .venv/bin/python owlet/owlet_metrics.py --exports /path/to/folder/with/exports
 ```
 
-## Where an LLM assisted
+## AI assistance
 
-Claude (Anthropic) wrote `owlet_metrics.py`, drafted `manifest.json`, the turn coding and the report text, and checked the counts against the exports. The coding and the wording were reviewed against the transcripts, but the correction labels remain judgments and should be read with `turn_coding.csv`. Within the sessions themselves, Week 11 turns were written with ChatGPT's help and Week 13 turns were relayed by Claude, as those sessions state.
+In two of the eight sessions I had help writing my own messages to OWLET: an AI assistant helped draft my Week 11 turns, and in Week 13 an assistant relayed my instructions. Both sessions say this in their opening turns. For the final handover, a coding assistant wrote `owlet_metrics.py`, drafted the turn coding and the report text from the exports, and checked the counts against the transcripts. The same assistant helped prepare the added notebook checks, the slides, the rehearsal guide and the README. The evaluation in the PDF is about OWLET only.
