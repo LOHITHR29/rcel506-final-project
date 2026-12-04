@@ -9,20 +9,22 @@ Lohith Regalla (lr103), RCEL 506. The expected outputs below come from a fresh r
    - If Colab says Run all is turned off for a shared notebook, click Copy to Drive first, or run the cells one by one with Shift+Enter.
    - If Colab warns that the notebook was not written by Google, click Run anyway. It is your notebook.
 3. Open the app in a second tab and wake it up if it is asleep, which can take a minute: https://scikit-learn-issue-triage-lr103.streamlit.app/
-4. Type the sparse-matrix bug report from slide 8 into the app yourself, so the number you quote on the slide is one you have seen.
+4. Type the sparse-matrix bug report from slide 9 into the app yourself, so the number you quote on the slide is one you have seen.
 
-The code cells are numbered 1 to 15 in the order they appear. The section names match the notebook headings.
+The code cells are numbered 1 to 17 in the order they appear. The section names match the notebook headings.
 
 ## The four minutes
 
 | Time | What to do | What to say | What you should see |
 | --- | --- | --- | --- |
 | 0:00 to 0:40 | Scroll to cell 3 in "Read and verify the data". | "This is every scikit-learn issue created from January 2024 to October 2026. I collected 1,757, and 847 have exactly one of the two labels." | `All issues collected: 1757`, `Usable binary issues: 847`, Bug 568, Feature Request 279 |
-| 0:40 to 1:20 | Run a prediction. Go to the last cell (15), change `feature_title` to `"Add a verbose option to cross_validate"` and run the cell. | "This is the same function the app calls. I'll give it a new title and run it." | Two lines, `Bug report:` and `Feature request:`. With the new title the feature line shows Feature Request at about 0.78. The original text gives Bug 0.609 and Feature Request 0.76. |
+| 0:40 to 1:20 | Run a prediction. Go to the last cell (17), change `feature_title` to `"Add a verbose option to cross_validate"` and run the cell. | "This is the same function the app calls. I'll give it a new title and run it." | Two lines, `Bug report:` and `Feature request:`. With the new title the feature line shows Feature Request at about 0.78. The original text gives Bug 0.609 and Feature Request 0.76. |
 | 1:20 to 2:00 | Show the confusion matrix in cell 9, then the counts in cell 8 just above it. | "101 bugs right, 18 bugs sent to the feature queue, 2 feature requests sent to the bug queue, 49 right. Always saying Bug gets 119 right; the model gets 150." | The grid 101 / 18 / 2 / 49. Cell 8 prints `baseline 119, model 150`, then 49, 18, `Net gain: 31` and the McNemar p-value `0.000194`. |
-| 2:00 to 3:20 | Change one setting. In cell 13, under "Live audit and example", change `TEXT_SOURCE = "title_and_body"` to `TEXT_SOURCE = "title_only"` and run just that cell. | "Now the model reads only the title. The split, the settings and the baseline are the same. The only change is what text it sees." | `Text source: title_only`, `Accuracy: 0.8412 | macro F1: 0.8177`, matrix `[[102, 17], [10, 41]]` |
+| 2:00 to 3:20 | Change one setting. In cell 15, under "Live audit and example", change `TEXT_SOURCE = "title_and_body"` to `TEXT_SOURCE = "title_only"` and run just that cell. | "Now the model reads only the title. The split, the settings and the baseline are the same. The only change is what text it sees." | `Text source: title_only`, `Accuracy: 0.8412 | macro F1: 0.8177`, matrix `[[102, 17], [10, 41]]` |
 | 3:20 to 3:50 | Explain the result. | "With only the title it finds 41 of the 51 feature requests instead of 49, and feature requests sent to the bug queue go from 2 to 10. Bugs hardly change, 17 misrouted instead of 18. Most of what tells a feature request apart is in the description." | |
-| 3:50 to 4:00 | Put it back. Set `TEXT_SOURCE = "title_and_body"` and run cell 13 again. | "And back to the setting I reported." | `Accuracy: 0.8824 | macro F1: 0.8702`, matrix `[[101, 18], [2, 49]]` |
+| 3:50 to 4:00 | Put it back. Set `TEXT_SOURCE = "title_and_body"` and run cell 15 again. | "And back to the setting I reported." | `Accuracy: 0.8824 | macro F1: 0.8702`, matrix `[[101, 18], [2, 49]]` |
+
+If Edgar asks for feature importance, go to cell 12 ("What the model looks at"): the coefficient chart and the odds table are there, and cell 13 below it shows that none of the 18 missed bugs had a traceback.
 
 If an edit goes wrong, Runtime, then Restart and run all, puts everything back in under a minute.
 
@@ -62,6 +64,11 @@ Show: cell 7 output, the "Train ends" and "Test starts" lines.
 "It's what you'd do with no model at all, and its answer comes from the training labels through DummyClassifier. Nobody typed it in. It gets 70% accuracy, so accuracy on its own doesn't say much here. It never finds a feature request, and that's where the model earns its place."
 Show: `fit_and_evaluate` in `triage.py`, cell 8.
 
+### Which words matter most? (feature importance)
+
+"Each word gets a coefficient. Pasted code pushes toward Bug: import, np, print, error. Request wording pushes toward Feature Request: add, would, currently. Each word is a small push. In a typical issue, add raises the odds of Feature Request by about 10% and import lowers them by about 6%. A report with a traceback has dozens of code words, so it lands firmly on Bug. That's why none of the 18 missed bugs had a traceback: they were wrong results described in words. For a maintainer, the reports to read carefully are bug reports with no traceback that the model calls Feature Request."
+Show: cells 12 and 13, slide 7.
+
 ### Why macro F1?
 
 "Accuracy rewards always saying Bug. Macro F1 averages the score of each class, so a rule that misses every feature request drops to 0.41. The model gets 0.87."
@@ -74,7 +81,7 @@ Show: cell 8.
 
 ### How did you choose the settings?
 
-"I fixed them before running the test: single words and pairs of words, and logistic regression with balanced class weights. Then I ran a check on the training data only, splitting the 677 training issues by date again. The setting I chose scored 0.90 there. A couple of unweighted settings scored higher, but that check has only 28 feature requests in it, so I didn't switch. I never tuned anything on the test set."
+"I fixed them before running the test: single words and pairs of words, and logistic regression with balanced class weights. Then I compared seven models with 5-fold time-based cross-validation on the training data only. A linear SVM and a less regularized logistic regression scored slightly higher, 0.90 against 0.88, but every balanced linear model was within one standard deviation of the others, so that difference is noise. I kept logistic regression because it was chosen in advance and it gives the probabilities the app shows. The one setting with a clear effect is class weighting: without it the model drops to 0.56 on the earliest fold. I never tuned anything on the test set."
 Show: the table in cell 11.
 
 ### What happens to the other issue types?
@@ -85,12 +92,12 @@ Show: the chart in cell 4, README "Limits".
 ### What about the 18 bugs that went to the wrong queue?
 
 "That's the main risk. They include scalers producing NaN statistics and a wrong best score in RidgeClassifierCV, so they're real bugs. When the model says Bug it was right 101 times out of 103. When it says Feature Request it was right 49 out of 67, so every Feature Request suggestion gets checked. Sixteen of the 18 scored between 0.51 and 0.58, so a review band might catch them, but I'd set that cutoff on training data. Six of the 18 had BUG in the title, which I strip on purpose; in real use the author's own tag would help."
-Show: the error list in cell 12, slide 7.
+Show: the error list in cell 14, the traceback check in cell 13, slide 8.
 
 ### Did you measure time saved?
 
 "No, and I don't claim any. The pilot would measure the seconds to the first label with and without the suggestion."
-Show: slide 9.
+Show: slide 10.
 
 ### What was the OWLET correction?
 

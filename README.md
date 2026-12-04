@@ -39,7 +39,13 @@ Other checks, all in the notebook:
 
 - Using only the title (same split and settings) gives macro F1 0.8177, and feature requests sent to the bug queue go up from 2 to 10.
 - After cleaning, no label words are left in the text, and no issue in the test set is an exact or near copy of a training issue (the highest similarity is 0.69).
-- The model settings were fixed before I ran the test. A check that uses only the training data is included; the test set was never used to choose settings.
+- Model selection: seven models were compared with 5-fold time-based cross-validation on the training data only. Every class-balanced linear model scored within one standard deviation of the others (0.87 to 0.90 macro F1), so the logistic regression chosen in advance was kept; it also gives the probabilities the app shows. Class weighting is the one setting with a clear effect (without it, 0.56 on the earliest fold). The test set was never used to choose anything.
+
+### What the model reads
+
+Each word or two-word phrase gets a logistic regression coefficient. Pasted code and error output push toward Bug (import, np, print, error, site-packages). Request wording pushes toward Feature Request (add, would, would be, currently). Each word is a small push: in a typical issue, "add" raises the odds of Feature Request by about 10% and "import" lowers them by about 6%. A report with a pasted traceback contains dozens of code words and lands firmly on Bug.
+
+This explains the errors. None of the 18 bugs sent to the feature queue contained a traceback, against 33 of the 101 bugs the model got right. The bugs it misses are wrong results described in words, such as two solvers that disagree or a statistic that comes out as NaN. For a maintainer, the suggestions to read carefully are Feature Request suggestions on reports with no traceback.
 
 I did not measure reviewer time or cost, so I make no claim about savings.
 
@@ -58,7 +64,7 @@ Labels follow the repository's [label guide](https://github.com/scikit-learn/sci
 
 ### Change since the midterm
 
-At the Week 7 midterm I had 908 closed issues, fetched as 500 per label. Each label had its own cap, so the Bug pages only went back to October 2023 while the Enhancement pages went back to 2013. When I split by date, the newest 20% had 177 bugs and 5 enhancements, which is too few to test anything, and I did not train a model on it. I replaced that sample with the month-by-month collection above. The old file is still in `data/scikit_learn_issues_bug_enhancement_sample.csv` so the notebook can show the problem.
+At the Week 7 midterm I had 908 closed issues, fetched as 500 per label. Each label had its own cap, so the Bug pages only went back to October 2023 while the Enhancement pages went back to 2013. When I split by date, the newest 20% had 177 bugs and 5 enhancements, which is too few to test anything, and I did not train a model on it. I ended the midterm with three next steps: recheck recent labels, require a test set with enough of each class, and then compare TF-IDF + logistic regression with the majority rule. The recheck of 96 recent issues found no Enhancement labels and nine New Feature labels, so Feature Request now covers both, as the repository's label guide does. I replaced the capped sample with the month-by-month collection above, which gives a test set with 51 feature requests, and the comparison is in the Results section. The old file is still in `data/scikit_learn_issues_bug_enhancement_sample.csv` so the notebook can show the problem.
 
 ## Limits
 
@@ -80,7 +86,7 @@ Run a four-week pilot in which maintainers see the suggestion and still make the
 
 | Path | Contents |
 | --- | --- |
-| `issue_triage_full_pipeline_lr103.ipynb` | Executed notebook: data checks, the midterm comparison, evaluation, paired test, leakage checks, settings check, error list and the live-audit switch |
+| `issue_triage_full_pipeline_lr103.ipynb` | Executed notebook: data checks, the midterm comparison, evaluation, paired test, leakage checks, model selection by cross-validation, coefficients, error list and the live-audit switch |
 | `triage.py` | Text cleaning, the date split, baseline, model and prediction. The notebook and the app both use it |
 | `app.py` | The Streamlit app, the same code that is deployed |
 | `train.py` | Runs the evaluation and saves `evaluation.json` |

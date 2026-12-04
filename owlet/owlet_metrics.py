@@ -165,8 +165,8 @@ def build_pdf(metrics: dict, chart_path: Path, out: Path) -> None:
     )
     story = [
         Paragraph("OWLET evaluation: Lohith Regalla (lr103), RCEL 506", title),
-        Paragraph("GitHub Issue Triage Assistant. All counts come from owlet/owlet_metrics.py; the conversations "
-                  "themselves are kept private.", small),
+        Paragraph("GitHub Issue Triage Assistant. Counts are computed in Python (owlet/owlet_metrics.py); owlet/README.md "
+                  "shows step by step how Python and an LLM produced this report. The conversations are kept private.", small),
         Spacer(1, 3),
     ]
     top = Table([[Paragraph(summary, base), Image(str(chart_path), width=3.25 * inch, height=2.04 * inch)]],

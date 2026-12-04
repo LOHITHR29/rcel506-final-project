@@ -244,29 +244,82 @@ print("Terms pushing toward Bug:", ", ".join(terms[order[:15]]))
 print("Terms pushing toward Feature Request:", ", ".join(terms[order[-15:]]))
 """),
     md("""
-### How the model settings were chosen
+### Model selection and tuning
 
-The settings in `fit_and_evaluate` were fixed before the final test was run: single words and two-word phrases, terms that appear in at least two training issues, sublinear term frequency, and logistic regression with balanced class weights (about two-thirds of the training issues are bugs). Nothing was tuned on the 170 test issues. The cell below is a check that uses training data only. It splits the 677 training issues by date again, oldest 80% and newest 20%, and scores a few other settings on the newer part. That part has only 28 feature requests, so small differences mean little, and the final settings were left as they were.
+The settings in `fit_and_evaluate` were fixed before the final test was run: single words and two-word phrases, terms that appear in at least two training issues, sublinear term frequency, and logistic regression with balanced class weights (about two-thirds of the training issues are bugs). The cell below checks that choice against six alternatives with 5-fold time-series cross-validation on the 677 training issues only. Each fold trains on older issues and scores the next block of newer ones, the same direction as the real test. The 170 test issues are not touched.
+
+The linear SVM (0.899) and logistic regression with C=3 (0.897) score slightly above the final setting (0.883), but every class-balanced linear model is within one standard deviation of the others (about 0.035), so the differences are within fold-to-fold noise. I kept the declared logistic regression because it was fixed in advance and it gives the probabilities the app displays. Class weighting is the setting with a clear effect: without it, logistic regression falls to 0.56 macro F1 on the earliest fold, where it has few feature requests to learn from.
 """),
     code("""
 from sklearn.linear_model import LogisticRegression
+from sklearn.model_selection import TimeSeriesSplit, cross_val_score
+from sklearn.naive_bayes import ComplementNB
 from sklearn.pipeline import Pipeline
+from sklearn.svm import LinearSVC
 
-inner_cut = int(len(result.train) * 0.8)
-inner_train, inner_val = result.train.iloc[:inner_cut], result.train.iloc[inner_cut:]
-print("Inner training:", inner_train.issue_type.value_counts().to_dict(),
-      "| inner validation:", inner_val.issue_type.value_counts().to_dict())
+def tfidf():
+    return TfidfVectorizer(ngram_range=(1, 2), min_df=2, max_df=0.95, max_features=30000, sublinear_tf=True)
+
+candidates = {
+    "Logistic regression, C=1, balanced (final)": LogisticRegression(C=1, class_weight="balanced", max_iter=1000, solver="liblinear"),
+    "Logistic regression, C=1, unweighted": LogisticRegression(C=1, max_iter=1000, solver="liblinear"),
+    "Logistic regression, C=0.3, balanced": LogisticRegression(C=0.3, class_weight="balanced", max_iter=1000, solver="liblinear"),
+    "Logistic regression, C=3, balanced": LogisticRegression(C=3, class_weight="balanced", max_iter=1000, solver="liblinear"),
+    "Logistic regression, C=10, balanced": LogisticRegression(C=10, class_weight="balanced", max_iter=1000, solver="liblinear"),
+    "Linear SVM, balanced": LinearSVC(class_weight="balanced"),
+    "Complement naive Bayes": ComplementNB(),
+}
+folds = TimeSeriesSplit(n_splits=5)
 rows = []
-for C in (0.3, 1.0, 3.0):
-    for weight in ("balanced", None):
-        candidate = Pipeline([
-            ("tfidf", TfidfVectorizer(ngram_range=(1, 2), min_df=2, max_df=0.95, max_features=30000, sublinear_tf=True)),
-            ("logistic_regression", LogisticRegression(C=C, class_weight=weight, max_iter=1000, solver="liblinear")),
-        ]).fit(inner_train.text, inner_train.issue_type)
-        rows.append({"C": C, "class_weight": str(weight),
-                     "validation macro F1": round(f1_score(inner_val.issue_type, candidate.predict(inner_val.text), average="macro"), 4),
-                     "declared setting": C == 1.0 and weight == "balanced"})
-display(pd.DataFrame(rows))
+for name, classifier in candidates.items():
+    scores = cross_val_score(Pipeline([("tfidf", tfidf()), ("model", classifier)]),
+                             result.train.text, result.train.issue_type, cv=folds, scoring="f1_macro")
+    rows.append({"model": name, "mean macro F1": round(scores.mean(), 3), "standard deviation": round(scores.std(), 3),
+                 "lowest fold": round(scores.min(), 3)})
+display(pd.DataFrame(rows).sort_values("mean macro F1", ascending=False).reset_index(drop=True))
+"""),
+    md("""
+### What the model looks at
+
+Logistic regression gives every word or phrase a coefficient. A negative coefficient pushes an issue toward Bug and a positive one toward Feature Request. The chart shows the 12 strongest in each direction. The table turns a coefficient into an effect on one issue: for a typical training issue that uses the word, it shows how much the word alone multiplies the odds of Feature Request (a value below 1 means toward Bug).
+"""),
+    code("""
+lr = result.model.named_steps["logistic_regression"]
+vectorizer_fit = result.model.named_steps["tfidf"]
+terms = np.array(vectorizer_fit.get_feature_names_out())
+coefficients = lr.coef_[0]
+order = np.argsort(coefficients)
+top = np.r_[order[:12], order[-12:]]
+fig, ax = plt.subplots(figsize=(8, 6.5))
+ax.barh(terms[top], coefficients[top], color=["#2d6a8a" if c < 0 else "#e5a23b" for c in coefficients[top]])
+ax.axvline(0, color="#666666", linewidth=0.8)
+ax.set_xlabel("Coefficient (left: toward Bug, right: toward Feature Request)")
+ax.set_title("Strongest words and phrases in the final model")
+ax.spines[["top", "right"]].set_visible(False)
+plt.tight_layout()
+plt.show()
+
+train_matrix = vectorizer_fit.transform(result.train.text)
+effect_rows = []
+for term in ["import", "error", "print", "site packages", "currently", "would be", "would", "add"]:
+    column = vectorizer_fit.vocabulary_[term]
+    values = train_matrix[:, column].toarray().ravel()
+    used = values[values > 0]
+    effect_rows.append({"word or phrase": term, "coefficient": round(coefficients[column], 2),
+                        "training issues using it": len(used),
+                        "odds multiplier in a typical issue": round(float(np.exp(coefficients[column] * np.median(used))), 2)})
+display(pd.DataFrame(effect_rows))
+"""),
+    md("""
+No single word decides the label. In a typical issue that uses it, "add" raises the odds of Feature Request by about 10% and "import" lowers them by about 6%. A bug report with a pasted traceback contains dozens of code words, and those small pushes add up to a confident Bug. A bug described only in words has few of them, and phrases like "should" or "would be" can tip it toward Feature Request. The cell below checks this against the test errors.
+"""),
+    code("""
+y_actual = result.test.issue_type.to_numpy()
+y_suggested = np.array(result.predictions)
+has_traceback = result.test.body.fillna("").str.contains("Traceback", regex=False).to_numpy()
+for label, mask in [("Bugs the model got right", (y_actual == "Bug") & (y_suggested == "Bug")),
+                    ("Bugs sent to the feature queue", (y_actual == "Bug") & (y_suggested == "Feature Request"))]:
+    print(f"{label}: {int(mask.sum())}, of which {int((mask & has_traceback).sum())} contain a traceback")
 """),
     md("""
 ### Errors to inspect

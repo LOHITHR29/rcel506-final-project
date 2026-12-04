@@ -38,6 +38,13 @@ The counts come from my local copies of the exports. I could not open the shared
 .venv/bin/python owlet/owlet_metrics.py --exports /path/to/folder/with/exports
 ```
 
-## AI assistance
+## How the report was made with Python and an LLM
 
-In two of the eight sessions I had help writing my own messages to OWLET: an AI assistant helped draft my Week 11 turns, and in Week 13 an assistant relayed my instructions. Both sessions say this in their opening turns. For the final handover, a coding assistant wrote `owlet_metrics.py`, drafted the turn coding and the report text from the exports, and checked the counts against the transcripts. The same assistant helped prepare the added notebook checks, the slides, the rehearsal guide and the README. The evaluation in the PDF is about OWLET only.
+1. Python (`owlet_metrics.py`) loads the eight sessions listed in `manifest.json`, merges repeated captures, and counts messages per week. It finds placeholder replies and "I have executed" replies by exact phrase matching, so those two counts involve no judgment.
+2. An LLM read every student turn and proposed which ones were corrections of OWLET, with a one-line reason for each. Every proposal was checked against the transcript before it went into `turn_coding.csv`. The script reads that file and refuses to run if a coded turn is missing from the exports.
+3. The LLM drafted the wording of the report from the counts and the transcripts. The session counts in the PDF are filled in by the script. The Week 9 class counts (414/312 and 177/5) are quoted from that session, and the script recomputes the Week 9 accuracy and macro F1 from them.
+4. The script draws the chart and writes the one-page PDF, so rerunning it on the same exports reproduces the report exactly.
+
+The LLM also helped prepare the other final materials: the added notebook checks, the slides, the rehearsal guide and the README.
+
+Within the sessions themselves, an AI assistant helped draft my Week 11 messages to OWLET, and in Week 13 an assistant relayed my instructions. Both sessions say so in their opening turns. The evaluation in the PDF is about OWLET only.

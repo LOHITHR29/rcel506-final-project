@@ -96,3 +96,23 @@ for s in ("top", "right", "bottom"):
 fig.suptitle("1,757 issues created Jan 2024 to Oct 2026", fontsize=13.5, color=INK, x=0.02, ha="left")
 fig.tight_layout(); fig.savefig(OUT / "coverage.png"); plt.close(fig)
 print("figures written to", OUT)
+
+# 5. Strongest coefficients
+lr = result.model.named_steps["logistic_regression"]
+terms = np.array(result.model.named_steps["tfidf"].get_feature_names_out())
+coef = lr.coef_[0]
+order = np.argsort(coef)
+top = list(order[:8]) + list(order[-8:])
+fig, ax = plt.subplots(figsize=(6.2, 5.0), dpi=200)
+ax.barh(range(len(top)), coef[top], color=[BLUE if c < 0 else ORANGE for c in coef[top]], height=0.7)
+ax.set_yticks(range(len(top)), terms[top])
+ax.axvline(0, color=MUTED, linewidth=0.8)
+ax.tick_params(axis="y", length=0, labelsize=12, colors=INK)
+ax.set_xlabel("Coefficient", fontsize=11, color=MUTED)
+ax.text(-1.45, 8.6, "pushes toward Bug", color=BLUE, fontsize=11, ha="left", va="center")
+ax.text(2.05, len(top) - 0.3, "pushes toward\nFeature Request", color=ORANGE, fontsize=11, ha="right", va="bottom")
+for s in ("top", "right", "left"):
+    ax.spines[s].set_visible(False)
+fig.suptitle("What the model reads in an issue", fontsize=13.5, color=INK, x=0.02, ha="left")
+fig.tight_layout(); fig.savefig(OUT / "coefficients.png"); plt.close(fig)
+print("coefficient figure written")
