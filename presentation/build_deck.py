@@ -144,8 +144,7 @@ n4 = ("Here's the fix. I stopped asking for a fixed number per label. Instead I 
       "from January 2024 to October 2026, and checked each month against GitHub's own count. That "
       "gave 1,757 issues. I used the repository's label guide: Bug stays Bug, and Enhancement or New Feature both count as a "
       "feature request. 907 issues had neither label and 3 had both, so I left them out, which leaves 847. The newest 20 "
-      "percent now has 119 bugs and 51 feature requests. The counts are in the "
-      "collection audit file, and the notebook has a section that shows the old problem next to the new data.")
+      "percent now has 119 bugs and 51 feature requests, and every count is in the collection audit file.")
 s = slide("The fix: every issue, month by month", "2:10 to 3:15", n4)
 pic(s, "coverage.png", 0.5, 1.65, w=6.3)
 pic(s, "midterm_vs_final_test.png", 6.9, 1.65, w=6.0)
@@ -160,7 +159,8 @@ SLIDES.append(("The fix: every issue, month by month", "2:10 to 3:15", n4))
 
 # 5. Test design
 n5 = ("The test runs in time order. The model learns from the oldest 677 issues, up to February 17th, and I test it on the "
-      "newest 170. Before training I strip out words like bug and feature, "
+      "newest 170. It turns each issue into word weights called TF-IDF, which just means words every issue uses count "
+      "for little and distinctive words count for more. Before training I strip out words like bug and feature, "
       "the template headings, and the version dumps, so the model has to work from what the person actually wrote. I checked "
       "afterwards: there are no label words left, and no test issue is a copy or near copy of a training issue. I fixed the "
       "settings before the test, then compared seven models with time-based cross-validation on the training data. The "
@@ -170,26 +170,26 @@ s = slide("A fair test: oldest 677 train, newest 170 test", "3:15 to 3:55", n5)
 bullets(s, 0.6, 1.8, 12, [
     "Training uses the oldest 677 issues, up to 17 February 2026; testing uses the newest 170, from 18 February",
     "Before training, label words, template headings and version dumps are removed, and only the title and body are used",
-    "The vocabulary is learned from training text only",
+    "Words are weighted with TF-IDF: words that appear in almost every issue count for little, distinctive words count for more. The weights are learned from training text only",
     "No label words are left, and no test issue is an exact or near copy of a training issue (highest similarity 0.69)",
     "Seven models compared with 5-fold time-based cross-validation on training data. The balanced linear models were all within noise (0.87 to 0.90 macro F1), so the declared logistic regression was kept",
 ], size=21)
 SLIDES.append(("A fair test: oldest 677 train, newest 170 test", "3:15 to 3:55", n5))
 
 # 6. Baseline vs model
-n6 = ("I compare against the simplest rule there is: always say Bug, because most of the training issues are bugs. That rule "
-      "gets 119 of the 170 right. The model gets 150. It finds 49 feature requests the rule misses, and it sends 18 real bugs "
-      "to the feature-request queue, so the net gain is 31. Accuracy goes from 70 to 88 percent. Macro F1 weights the two "
+n6 = ("The naive baseline is the simplest rule there is: always say Bug, because most of the training issues are bugs. That rule "
+      "gets 119 of the 170 right. The final model gets 150. It finds 49 feature requests the rule misses, and it sends 18 real bugs "
+      "to the feature-request queue, so the net gain is 31. Macro F1 weights the two "
       "classes equally, and it goes from 0.41 to 0.87; the rule only scores 0.41 because it never finds a single feature "
       "request. Both are judged on the same issues, so I used a paired test, and it says a gain this big is very unlikely to "
       "be luck in this test period. It doesn't tell us about next year.")
-s = slide("150 right, against 119 for the simplest rule", "3:55 to 4:55", n6)
+s = slide("Naive baseline vs final model: 150 right against 119", "3:55 to 4:55", n6)
 pic(s, "baseline_vs_model.png", 0.5, 1.65, w=7.0)
-rows = [("", "Always Bug", "Model"), ("Accuracy", "0.700", "0.882"), ("Macro F1", "0.412", "0.870"),
+rows = [("", "Baseline", "Final model"), ("Accuracy", "0.700", "0.882"), ("Macro F1", "0.412", "0.870"),
         ("Feature requests found", "0 of 51", "49 of 51"), ("Bugs kept as Bug", "119 of 119", "101 of 119")]
 record(s, "table", 7.8, 1.8, 5.0, 2.4, rows)
 tbl = s.shapes.add_table(len(rows), 3, Inches(7.8), Inches(1.8), Inches(5.0), Inches(2.4)).table
-tbl.columns[0].width, tbl.columns[1].width, tbl.columns[2].width = Inches(2.5), Inches(1.25), Inches(1.25)
+tbl.columns[0].width, tbl.columns[1].width, tbl.columns[2].width = Inches(2.4), Inches(1.3), Inches(1.3)
 for r, row in enumerate(rows):
     for c, val in enumerate(row):
         cell = tbl.cell(r, c)
@@ -199,7 +199,7 @@ for r, row in enumerate(rows):
         cell.fill.fore_color.rgb = PANEL if r % 2 == 0 else RGBColor(0xff, 0xff, 0xff)
         if not val:
             continue
-        para.runs[0].font.size = Pt(15)
+        para.runs[0].font.size = Pt(13)
         para.runs[0].font.name = FONT
         para.runs[0].font.bold = r == 0 or c == 0
         para.runs[0].font.color.rgb = INK
@@ -208,7 +208,7 @@ text(s, 0.6, 4.75, 12.2, 2.2, [
     "On the same 170 issues, the exact McNemar test gives p = 0.0002, and the 95% bootstrap range for the accuracy gain is 9 to 28 points.",
     "The rule's answer, Bug, is learned from the training labels with DummyClassifier.",
 ], size=16, gap=8)
-SLIDES.append(("150 right, against 119 for the simplest rule", "3:55 to 4:55", n6))
+SLIDES.append(("Naive baseline vs final model: 150 right against 119", "3:55 to 4:55", n6))
 
 # 7. What the model reads
 n6b = ("What is the model reading? Each word gets a weight. Pasted code pushes toward Bug: import, np, print, "
@@ -231,17 +231,18 @@ SLIDES.append(("What the model reads, and why it misses some bugs", "4:55 to 5:4
 n7 = ("Now the cost. The model sent 18 bugs to the feature-request queue, and the StandardScaler issue from my first slide "
       "is one of them. A bug in the feature queue goes "
       "through a slower process, so whoever reported it waits longer for a fix, though I didn't measure how much longer. "
-      "Here's the rule I'd give maintainers. When the model says Bug, it was right 101 times out of 103. When it says Feature "
-      "Request, it was right 49 times out of 67, so every Feature Request suggestion gets a second look. Sixteen of the 18 "
-      "mistakes scored between 0.51 and 0.58, barely over a coin flip, so a review band could catch most of them. I'd set "
-      "that cutoff on training data, because picking it from the test set would spoil the test.")
+      "Here's the rule I'd give maintainers. When the model says Bug, it was right 101 times out of 103, so 98 percent "
+      "precision. When it says Feature Request it was right 49 times out of 67, 73 percent, so every Feature Request "
+      "suggestion gets a second look. That's the trade-off: it catches 96 percent of feature requests by letting some bugs "
+      "into that queue. Sixteen of the 18 mistakes scored barely over a coin flip, so a review band set on training data "
+      "could catch most of them.")
 s = slide("18 real bugs went to the feature queue", "5:40 to 6:40", n7)
 pic(s, "confusion_matrix.png", 0.5, 1.55, h=5.0)
 bullets(s, 6.9, 1.7, 6.0, [
     "One of them is #35070 from slide 1. Others include NaN statistics in scalers, a wrong best_score_ in RidgeClassifierCV and corrupted warning filters",
     "A bug in the feature queue waits on a slower process. I did not measure the delay",
-    "A Bug suggestion was right 101 times out of 103",
-    "A Feature Request suggestion was right 49 times out of 67, so a person checks every one",
+    "A Bug suggestion was right 101 times out of 103 (precision 98%). It caught 101 of 119 bugs (recall 85%)",
+    "A Feature Request suggestion was right 49 times out of 67 (precision 73%), so a person checks every one. It caught 49 of 51 (recall 96%)",
     "16 of the 18 scored between 0.51 and 0.58. A review band could catch them, but its cutoff has to be set on training data",
 ], size=17, h=5.2)
 SLIDES.append(("18 real bugs went to the feature queue", "5:40 to 6:40", n7))
@@ -290,6 +291,22 @@ text(s, 0.6, 1.9, 12, 3.8, [
 ], size=20, gap=14)
 SLIDES.append(("Check it yourself", "7:50 to 8:00", n10))
 
+# 12. Backup slide for the Q&A stage: OWLET evaluation
+n12 = ("[Q&A stage, about 45 seconds] My AI junior assistant, OWLET, was fast and unreliable. In half of my real requests I "
+       "was correcting it, and that didn't improve over the term. Its worst habit was saying I have executed when it had "
+       "run nothing. My key redirection was in Week 9: it typed in Bug as the majority class, then typed in Enhancement when "
+       "I objected, and I made it learn the class from the training labels with DummyClassifier, which is what the final "
+       "project uses. My decision is to retrain it as a drafting assistant, with a person running every number, and to let "
+       "it go if it claims to have run code again.")
+s = slide("Backup: OWLET performance evaluation", "Q&A", n12, kicker="For the exit interview")
+pic(s, "owlet_corrections.png", 0.6, 1.55, w=5.6)
+pic(s, "owlet_replies.png", 6.9, 1.55, w=5.6)
+text(s, 0.6, 5.3, 12.2, 1.9, [
+    "In 34 of 68 real requests I was correcting OWLET. 24 of its 88 replies said \"I have executed\" with no way to run code.",
+    "Redirection, Week 9: it typed in the majority class twice; I required it to come from y_train (DummyClassifier).",
+    [("Decision: retrain ", {"bold": True}), ("as a drafting assistant with every number checked by a person; let it go if it claims to have run code again.", {})],
+], size=15, gap=6)
+
 prs.save(HERE / "final_presentation_lr103.pptx")
 
 
@@ -320,14 +337,14 @@ def render_pdf(path):
             elif kind == "table":
                 rows = op[5]
                 rh = Ht / len(rows)
-                cw = [Wd * 0.5, Wd * 0.25, Wd * 0.25]
+                cw = [Wd * 0.48, Wd * 0.26, Wd * 0.26]
                 for r, row in enumerate(rows):
                     c.setFillColor(HexColor("#f3f5f8" if r % 2 == 0 else "#ffffff"))
                     c.rect(X, Y + Ht - (r + 1) * rh, Wd, rh, stroke=0, fill=1)
                     cx = X
                     for k, val in enumerate(row):
                         c.setFillColor(HexColor("#191919"))
-                        c.setFont("Helvetica-Bold" if r == 0 or k == 0 else "Helvetica", 15)
+                        c.setFont("Helvetica-Bold" if r == 0 or k == 0 else "Helvetica", 13)
                         c.drawString(cx + 7, Y + Ht - (r + 1) * rh + rh / 2 - 5, val)
                         cx += cw[k]
             elif kind == "text":
@@ -365,6 +382,8 @@ for title, timing, note in SLIDES:
     total += words
     lines += [f"## {title}  ({timing})", "", note, "", f"*{words} words, about {words / 140 * 60:.0f} seconds*", ""]
 lines += [f"**Total: {total} words, about {total / 140:.1f} minutes at 140 words per minute.**", ""]
+lines += ["## Backup slide for the Q&A stage: OWLET performance evaluation", "",
+          "Not part of the 8 minutes. Use it when Edgar asks for the OWLET evaluation.", "", n12, ""]
 (HERE / "speaker_notes.md").write_text("\n".join(lines))
 print("words", total, "minutes", round(total / 140, 2))
 for title, timing, note in SLIDES:

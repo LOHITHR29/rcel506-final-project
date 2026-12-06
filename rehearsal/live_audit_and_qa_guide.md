@@ -30,6 +30,12 @@ If an edit goes wrong, Runtime, then Restart and run all, puts everything back i
 
 Without Colab, after the setup in the README: `.venv/bin/python execute_notebook.py` reruns the whole notebook and saves the outputs, and `.venv/bin/python train.py` prints the evaluation.
 
+## OWLET evaluation in the Q&A (about 45 seconds)
+
+Edgar's brief asks you to present the OWLET evaluation briefly in the Q&A stage. Put up the backup slide (slide 12, after "Check it yourself") and say:
+
+"My AI junior assistant, OWLET, was fast and unreliable. In half of my real requests I was correcting it, 34 of 68, and that didn't improve over the term. Its worst habit was saying 'I have executed' when it had run nothing; that phrase is in 24 of its 88 replies. My main redirection was in Week 9: it typed in Bug as the majority class, then typed in Enhancement when I objected, and I made it learn the class from the training labels with DummyClassifier, which is what the final project uses. My decision is to retrain it as a drafting assistant, with a person running every number, and to let it go if it claims to have run code again. The counts come from a Python script in the owlet folder, and its README explains where an LLM helped."
+
 ## Likely questions
 
 Each answer names something you can open on screen.

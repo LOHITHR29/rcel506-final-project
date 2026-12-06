@@ -22,21 +22,21 @@ My midterm data was 1,000 closed issues, 500 asked for per label. Each label had
 
 ## The fix: every issue, month by month  (2:10 to 3:15)
 
-Here's the fix. I stopped asking for a fixed number per label. Instead I collected every issue created in each month from January 2024 to October 2026, and checked each month against GitHub's own count. That gave 1,757 issues. I used the repository's label guide: Bug stays Bug, and Enhancement or New Feature both count as a feature request. 907 issues had neither label and 3 had both, so I left them out, which leaves 847. The newest 20 percent now has 119 bugs and 51 feature requests. The counts are in the collection audit file, and the notebook has a section that shows the old problem next to the new data.
+Here's the fix. I stopped asking for a fixed number per label. Instead I collected every issue created in each month from January 2024 to October 2026, and checked each month against GitHub's own count. That gave 1,757 issues. I used the repository's label guide: Bug stays Bug, and Enhancement or New Feature both count as a feature request. 907 issues had neither label and 3 had both, so I left them out, which leaves 847. The newest 20 percent now has 119 bugs and 51 feature requests, and every count is in the collection audit file.
 
-*112 words, about 48 seconds*
+*97 words, about 42 seconds*
 
 ## A fair test: oldest 677 train, newest 170 test  (3:15 to 3:55)
 
-The test runs in time order. The model learns from the oldest 677 issues, up to February 17th, and I test it on the newest 170. Before training I strip out words like bug and feature, the template headings, and the version dumps, so the model has to work from what the person actually wrote. I checked afterwards: there are no label words left, and no test issue is a copy or near copy of a training issue. I fixed the settings before the test, then compared seven models with time-based cross-validation on the training data. The balanced ones all scored within noise of each other, so I kept logistic regression, which gives the probabilities the app shows.
+The test runs in time order. The model learns from the oldest 677 issues, up to February 17th, and I test it on the newest 170. It turns each issue into word weights called TF-IDF, which just means words every issue uses count for little and distinctive words count for more. Before training I strip out words like bug and feature, the template headings, and the version dumps, so the model has to work from what the person actually wrote. I checked afterwards: there are no label words left, and no test issue is a copy or near copy of a training issue. I fixed the settings before the test, then compared seven models with time-based cross-validation on the training data. The balanced ones all scored within noise of each other, so I kept logistic regression, which gives the probabilities the app shows.
 
-*118 words, about 51 seconds*
+*143 words, about 61 seconds*
 
-## 150 right, against 119 for the simplest rule  (3:55 to 4:55)
+## Naive baseline vs final model: 150 right against 119  (3:55 to 4:55)
 
-I compare against the simplest rule there is: always say Bug, because most of the training issues are bugs. That rule gets 119 of the 170 right. The model gets 150. It finds 49 feature requests the rule misses, and it sends 18 real bugs to the feature-request queue, so the net gain is 31. Accuracy goes from 70 to 88 percent. Macro F1 weights the two classes equally, and it goes from 0.41 to 0.87; the rule only scores 0.41 because it never finds a single feature request. Both are judged on the same issues, so I used a paired test, and it says a gain this big is very unlikely to be luck in this test period. It doesn't tell us about next year.
+The naive baseline is the simplest rule there is: always say Bug, because most of the training issues are bugs. That rule gets 119 of the 170 right. The final model gets 150. It finds 49 feature requests the rule misses, and it sends 18 real bugs to the feature-request queue, so the net gain is 31. Macro F1 weights the two classes equally, and it goes from 0.41 to 0.87; the rule only scores 0.41 because it never finds a single feature request. Both are judged on the same issues, so I used a paired test, and it says a gain this big is very unlikely to be luck in this test period. It doesn't tell us about next year.
 
-*126 words, about 54 seconds*
+*121 words, about 52 seconds*
 
 ## What the model reads, and why it misses some bugs  (4:55 to 5:40)
 
@@ -46,9 +46,9 @@ What is the model reading? Each word gets a weight. Pasted code pushes toward Bu
 
 ## 18 real bugs went to the feature queue  (5:40 to 6:40)
 
-Now the cost. The model sent 18 bugs to the feature-request queue, and the StandardScaler issue from my first slide is one of them. A bug in the feature queue goes through a slower process, so whoever reported it waits longer for a fix, though I didn't measure how much longer. Here's the rule I'd give maintainers. When the model says Bug, it was right 101 times out of 103. When it says Feature Request, it was right 49 times out of 67, so every Feature Request suggestion gets a second look. Sixteen of the 18 mistakes scored between 0.51 and 0.58, barely over a coin flip, so a review band could catch most of them. I'd set that cutoff on training data, because picking it from the test set would spoil the test.
+Now the cost. The model sent 18 bugs to the feature-request queue, and the StandardScaler issue from my first slide is one of them. A bug in the feature queue goes through a slower process, so whoever reported it waits longer for a fix, though I didn't measure how much longer. Here's the rule I'd give maintainers. When the model says Bug, it was right 101 times out of 103, so 98 percent precision. When it says Feature Request it was right 49 times out of 67, 73 percent, so every Feature Request suggestion gets a second look. That's the trade-off: it catches 96 percent of feature requests by letting some bugs into that queue. Sixteen of the 18 mistakes scored barely over a coin flip, so a review band set on training data could catch most of them.
 
-*134 words, about 57 seconds*
+*139 words, about 60 seconds*
 
 ## Try it  (6:40 to 7:10)
 
@@ -68,4 +68,10 @@ Everything I've shown is in one repository: the notebook, the data, the app code
 
 *26 words, about 11 seconds*
 
-**Total: 1121 words, about 8.0 minutes at 140 words per minute.**
+**Total: 1131 words, about 8.1 minutes at 140 words per minute.**
+
+## Backup slide for the Q&A stage: OWLET performance evaluation
+
+Not part of the 8 minutes. Use it when Edgar asks for the OWLET evaluation.
+
+[Q&A stage, about 45 seconds] My AI junior assistant, OWLET, was fast and unreliable. In half of my real requests I was correcting it, and that didn't improve over the term. Its worst habit was saying I have executed when it had run nothing. My key redirection was in Week 9: it typed in Bug as the majority class, then typed in Enhancement when I objected, and I made it learn the class from the training labels with DummyClassifier, which is what the final project uses. My decision is to retrain it as a drafting assistant, with a person running every number, and to let it go if it claims to have run code again.

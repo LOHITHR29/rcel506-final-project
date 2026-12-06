@@ -137,6 +137,32 @@ def chart(metrics: dict, path: Path) -> None:
     plt.close(fig)
 
 
+def chart_replies(metrics: dict, path: Path) -> None:
+    weeks = WEEKS
+    pw = metrics["per_week"]
+    x = range(len(weeks))
+    fig, ax = plt.subplots(figsize=(3.5, 2.03), dpi=220)
+    width = 0.27
+    ax.bar([i - width for i in x], [pw[w]["owlet_replies"] for w in weeks], width, color="#c9ced6", label="All OWLET replies")
+    ax.bar(list(x), [pw[w]["owlet_low_effort_marker_replies"] for w in weeks], width, color="#f47230", label="With a placeholder")
+    ax.bar([i + width for i in x], [pw[w]["owlet_execution_claims"] for w in weeks], width, color="#257de0",
+           label='Says "I have executed"')
+    ax.set_xticks(list(x), [f"W{w}" for w in weeks])
+    ax.tick_params(labelsize=6.5, colors="#666666", length=0)
+    for side in ("top", "right", "left"):
+        ax.spines[side].set_visible(False)
+    ax.spines["bottom"].set_color("#cccccc")
+    ax.grid(axis="y", color="#eeeeee", linewidth=0.6)
+    ax.set_axisbelow(True)
+    ax.set_ylim(0, max(pw[w]["owlet_replies"] for w in weeks) * 1.45)
+    ax.legend(fontsize=5.6, frameon=False, loc="upper left", ncol=2)
+    ax.set_title("OWLET replies, by week", fontsize=7.5, color="#191919", loc="left")
+    fig.text(0.01, 0.01, "Counts of OWLET replies. Phrases matched exactly by owlet_metrics.py.", fontsize=5.6, color="#666666")
+    fig.tight_layout(rect=(0, 0.06, 1, 1))
+    fig.savefig(path)
+    plt.close(fig)
+
+
 def build_pdf(metrics: dict, chart_path: Path, out: Path) -> None:
     from reportlab.lib.enums import TA_LEFT
     from reportlab.lib.pagesizes import letter
@@ -169,11 +195,14 @@ def build_pdf(metrics: dict, chart_path: Path, out: Path) -> None:
                   "shows step by step how Python and an LLM produced this report. The conversations are kept private.", small),
         Spacer(1, 3),
     ]
-    top = Table([[Paragraph(summary, base), Image(str(chart_path), width=3.25 * inch, height=2.04 * inch)]],
-                colWidths=[4.05 * inch, 3.35 * inch])
-    top.setStyle(TableStyle([("VALIGN", (0, 0), (-1, -1), "TOP"), ("LEFTPADDING", (0, 0), (-1, -1), 0),
-                             ("RIGHTPADDING", (0, 0), (0, 0), 8), ("BOTTOMPADDING", (0, 0), (-1, -1), 0)]))
-    story.append(top)
+    story.append(Paragraph(summary, base))
+    charts = Table([[Image(str(chart_path), width=3.45 * inch, height=2.03 * inch),
+                     Image(str(chart_path.with_name("owlet_replies_chart.png")), width=3.45 * inch, height=1.92 * inch)]],
+                   colWidths=[3.7 * inch, 3.7 * inch])
+    charts.setStyle(TableStyle([("VALIGN", (0, 0), (-1, -1), "TOP"), ("LEFTPADDING", (0, 0), (-1, -1), 0),
+                                ("RIGHTPADDING", (0, 0), (-1, -1), 0), ("TOPPADDING", (0, 0), (-1, -1), 0),
+                                ("BOTTOMPADDING", (0, 0), (-1, -1), 0)]))
+    story.append(charts)
 
     share = lambda w: f"{pw[w]['corrections']} of {pw[w]['substantive_student_turns']}"  # noqa: E731
     sections = [
@@ -239,5 +268,6 @@ if __name__ == "__main__":
     metrics = compute(args.exports.expanduser())
     (HERE / "owlet_metrics.json").write_text(json.dumps(metrics, indent=2) + "\n")
     chart(metrics, HERE / "owlet_chart.png")
+    chart_replies(metrics, HERE / "owlet_replies_chart.png")
     build_pdf(metrics, HERE / "owlet_chart.png", HERE / "OWLET_evaluation_lr103.pdf")
     print(json.dumps(metrics["total"], indent=2))

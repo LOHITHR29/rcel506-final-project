@@ -11,6 +11,10 @@ Live app: https://scikit-learn-issue-triage-lr103.streamlit.app/
 | OWLET evaluation (one page) | [OWLET_evaluation_lr103.pdf](owlet/OWLET_evaluation_lr103.pdf) |
 | Live audit and Q&A guide | [live_audit_and_qa_guide.md](rehearsal/live_audit_and_qa_guide.md) |
 
+## Executive summary
+
+Maintainers of scikit-learn sort every new issue by hand. This project tests whether the text of an issue is enough to give them a reliable first suggestion of Bug or Feature Request. A logistic regression on word weights, trained on 677 older issues, was right on 150 of the 170 newest issues. A naive baseline that always says Bug was right on 119 (macro F1 0.87 against 0.41; exact McNemar p = 0.0002). The main cost is 18 real bugs suggested as feature requests, and none of them contained a traceback: they were wrong results described in words. The recommendation is a four-week pilot in which maintainers see the suggestion and still decide, with reviewer time measured before any wider use. The app is live at the link above.
+
 ## The problem
 
 Every new issue on scikit-learn has to be read by a maintainer and sent somewhere. Two of the most common destinations are Bug, for something that is broken, and Feature Request, for new behavior. This app reads the title and description of an issue and suggests one of the two. A maintainer looks at the suggestion and accepts it or changes it. The app never writes a label to GitHub.
