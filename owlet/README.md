@@ -8,7 +8,6 @@
 | `manifest.json` | Which export files belong to which week, and why |
 | `turn_coding.csv` | My coding of student turns as `setup`, `non_project` or `correction`, with a short reason for each. Turns not listed are ordinary requests |
 | `owlet_metrics.json` | The counts, per week and in total |
-| `owlet_chart.png`, `owlet_replies_chart.png` | The two charts used in the PDF: corrections by week, and OWLET replies with placeholders or execution claims by week |
 
 The conversation exports themselves are private and are not in this repository. `.gitignore` keeps them out.
 
@@ -35,6 +34,7 @@ The counts come from my local copies of the exports. I could not open the shared
 ## Reproduce
 
 ```bash
+.venv/bin/python -m pip install reportlab==5.1.0
 .venv/bin/python owlet/owlet_metrics.py --exports /path/to/folder/with/exports
 ```
 
@@ -45,6 +45,6 @@ The counts come from my local copies of the exports. I could not open the shared
 3. The LLM drafted the wording of the report from the counts and the transcripts. The session counts in the PDF are filled in by the script. The Week 9 class counts (414/312 and 177/5) are quoted from that session, and the script recomputes the Week 9 accuracy and macro F1 from them.
 4. The script draws both charts and writes the one-page PDF, so rerunning it on the same exports reproduces the report exactly.
 
-The LLM also helped prepare the other final materials: the added notebook checks, the slides, the rehearsal guide and the README.
+The LLM also helped prepare the other final materials: the added notebook checks, the slides and the README.
 
 Within the sessions themselves, an AI assistant helped draft my Week 11 messages to OWLET, and in Week 13 an assistant relayed my instructions. Both sessions say so in their opening turns. The evaluation in the PDF is about OWLET only.

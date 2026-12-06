@@ -9,7 +9,6 @@ Live app: https://scikit-learn-issue-triage-lr103.streamlit.app/
 | Notebook | [issue_triage_full_pipeline_lr103.ipynb](issue_triage_full_pipeline_lr103.ipynb) ([open in Colab](https://colab.research.google.com/github/LOHITHR29/rcel506-final-project/blob/main/issue_triage_full_pipeline_lr103.ipynb)) |
 | Slides | [PowerPoint](presentation/final_presentation_lr103.pptx), [PDF](presentation/final_presentation_lr103.pdf), [speaker notes with timings](presentation/speaker_notes.md) |
 | OWLET evaluation (one page) | [OWLET_evaluation_lr103.pdf](owlet/OWLET_evaluation_lr103.pdf) |
-| Live audit and Q&A guide | [live_audit_and_qa_guide.md](rehearsal/live_audit_and_qa_guide.md) |
 
 ## Executive summary
 
@@ -23,9 +22,9 @@ The intended users are the scikit-learn maintainers who do the first pass on new
 
 ## Results
 
-The model was trained on the oldest 677 eligible issues, up to 17 February 2026, and tested on the newest 170, from 18 February 2026. The test set has 119 bugs and 51 feature requests. These numbers come from a fresh run on 3 December 2026.
+The model was trained on the oldest 677 eligible issues, up to 17 February 2026, and tested on the newest 170, from 18 February 2026. The test set has 119 bugs and 51 feature requests. These numbers come from a fresh run, reproduced locally and in Colab on 5 December 2026.
 
-| On the same 170 issues | Always suggest Bug | TF-IDF + logistic regression |
+| On the same 170 issues | Naive baseline (always Bug) | Final model (TF-IDF + logistic regression) |
 | --- | ---: | ---: |
 | Correct suggestions | 119 | 150 |
 | Accuracy | 0.7000 | 0.8824 |
@@ -33,11 +32,11 @@ The model was trained on the oldest 677 eligible issues, up to 17 February 2026,
 | Feature requests found | 0 of 51 | 49 of 51 |
 | Bugs kept as Bug | 119 of 119 | 101 of 119 |
 
-"Always suggest Bug" is the majority class of the training labels, fitted with scikit-learn's `DummyClassifier`.
+The naive baseline always suggests the majority class of the training labels (Bug), fitted with scikit-learn's `DummyClassifier`.
 
 The model found 49 feature requests that the baseline missed. It also sent 18 real bugs to the feature-request queue, so the net gain is 31 correct first suggestions. Because both systems were judged on the same issues, I used a paired test: the exact McNemar test gives p = 0.0002, and a paired bootstrap puts the accuracy gain between 9.4 and 27.6 points (95% interval). Both figures describe this one test period. Next year's issues could behave differently.
 
-When the model suggested Bug it was right 101 times out of 103. When it suggested Feature Request it was right 49 times out of 67, so those suggestions need a person to check them.
+When the model suggested Bug it was right 101 times out of 103 (precision 98%), and it caught 101 of 119 bugs (recall 85%). When it suggested Feature Request it was right 49 times out of 67 (precision 73%), so those suggestions need a person to check them; it caught 49 of 51 feature requests (recall 96%).
 
 Other checks, all in the notebook:
 
@@ -91,17 +90,16 @@ Run a four-week pilot in which maintainers see the suggestion and still make the
 | Path | Contents |
 | --- | --- |
 | `issue_triage_full_pipeline_lr103.ipynb` | Executed notebook: data checks, the midterm comparison, evaluation, paired test, leakage checks, model selection by cross-validation, coefficients, error list and the live-audit switch |
-| `triage.py` | Text cleaning, the date split, baseline, model and prediction. The notebook and the app both use it |
+| `triage.py` | Text cleaning, the date split, baseline, model and prediction. The app imports it and notebook cell 2 contains the same code |
 | `app.py` | The Streamlit app, the same code that is deployed |
 | `train.py` | Runs the evaluation and saves `evaluation.json` |
 | `collect_issues.py` | Collects the data again from GitHub (needs the GitHub CLI) |
 | `test_triage.py` | Tests for cleaning, label mapping, split counts and prediction |
-| `make_notebook.py`, `execute_notebook.py` | Build and run the notebook |
+| `execute_notebook.py` | Runs every notebook cell and saves the outputs; stops if any cell fails |
 | `data/` | The labeled issues, the raw issues, the collection audit and the old midterm sample |
-| `presentation/` | Slides, speaker notes, and the scripts that make the figures and the deck |
+| `presentation/` | Final slides (PowerPoint and PDF) and speaker notes with timings |
 | `owlet/` | The OWLET evaluation, the script that counts the sessions, the week manifest, the turn coding and the counts |
-| `rehearsal/` | Guide for the four-minute live audit and the Q&A |
-| `requirements*.txt` | `requirements.txt` for the app, `requirements-notebook.txt` for the notebook and tests, `requirements-docs.txt` for the slides and PDF, `requirements-lock.txt` for the exact versions I used |
+| `requirements*.txt` | `requirements.txt` for the app, `requirements-notebook.txt` for the notebook and tests, `requirements-lock.txt` for the exact versions used |
 
 ## How to reproduce
 
@@ -118,7 +116,7 @@ python3.12 -m venv .venv
 .venv/bin/streamlit run app.py         # runs the app locally
 ```
 
-To get the exact package versions, install `requirements-lock.txt` instead. To rebuild the figures, slides and OWLET PDF, install `requirements-docs.txt` and run `python presentation/make_figures.py` and `python presentation/build_deck.py`. The OWLET script needs the private exports; `owlet/README.md` explains this.
+To get the exact package versions, install `requirements-lock.txt` instead. The OWLET script needs the private conversation exports; `owlet/README.md` explains this.
 
 In Colab, the first cell of the notebook downloads the CSV and the audit file from this repository if they are missing, and checks the CSV against its SHA-256 hash.
 

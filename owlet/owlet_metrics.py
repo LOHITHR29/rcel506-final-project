@@ -6,7 +6,7 @@ Usage:
 The raw OWLET exports are private and are not in this repository. This script reads
 the files named in owlet/manifest.json, merges repeated captures of the same session,
 joins them with the hand coding in owlet/turn_coding.csv, and writes only aggregate
-results: owlet_metrics.json, owlet_chart.png, and OWLET_evaluation_lr103.pdf.
+results: owlet_metrics.json, two chart images, and OWLET_evaluation_lr103.pdf.
 """
 
 from __future__ import annotations
