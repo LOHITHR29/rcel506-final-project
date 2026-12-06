@@ -7,7 +7,7 @@ Live app: https://scikit-learn-issue-triage-lr103.streamlit.app/
 | Deliverable | Link |
 | --- | --- |
 | Notebook | [issue_triage_full_pipeline_lr103.ipynb](issue_triage_full_pipeline_lr103.ipynb) ([open in Colab](https://colab.research.google.com/github/LOHITHR29/rcel506-final-project/blob/main/issue_triage_full_pipeline_lr103.ipynb)) |
-| Slides | [PowerPoint](presentation/final_presentation_lr103.pptx), [PDF](presentation/final_presentation_lr103.pdf), [speaker notes with timings](presentation/speaker_notes.md) |
+| Slides | [PowerPoint](presentation/final_presentation_lr103.pptx), [PDF](presentation/final_presentation_lr103.pdf) |
 | OWLET evaluation (one page) | [OWLET_evaluation_lr103.pdf](owlet/OWLET_evaluation_lr103.pdf) |
 
 ## Executive summary
@@ -97,7 +97,7 @@ Run a four-week pilot in which maintainers see the suggestion and still make the
 | `test_triage.py` | Tests for cleaning, label mapping, split counts and prediction |
 | `execute_notebook.py` | Runs every notebook cell and saves the outputs; stops if any cell fails |
 | `data/` | The labeled issues, the raw issues, the collection audit and the old midterm sample |
-| `presentation/` | Final slides (PowerPoint and PDF) and speaker notes with timings |
+| `presentation/` | Final slides (PowerPoint and PDF); the last slide is an appendix with the OWLET evaluation |
 | `owlet/` | The OWLET evaluation, the script that counts the sessions, the week manifest, the turn coding and the counts |
 | `requirements*.txt` | `requirements.txt` for the app, `requirements-notebook.txt` for the notebook and tests, `requirements-lock.txt` for the exact versions used |
 
